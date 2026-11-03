@@ -89,13 +89,13 @@ export const company = {
   // Desligado: o dono não confirmou condições nem TAEG. Para ligar de novo: true.
   financing: false,
   url: 'https://jrcars.rufvision.com',
-  phone: '+351935871661',
+  phone: '+351964023733',
   // WhatsApp do stand, só dígitos com indicativo (formato do wa.me); troca-se aqui, e só aqui (DEC-117).
-  whatsapp: '351935871661',
+  whatsapp: '351964023733',
   // Vazio = não se mostra (nem no JSON-LD): o dono ainda não confirmou o email.
   email: '',
   locations: [
-    { city: 'Ponte de Lima', street: 'Rua do Senhor de Pias, N.º 1414', postal: '4990-351', phone: '+351935871661' },
+    { city: 'Ponte de Lima', street: 'Rua do Senhor de Pias, N.º 1414', postal: '4990-351', phones: ['+351964023733', '+351912542792'] },
   ],
 };
 

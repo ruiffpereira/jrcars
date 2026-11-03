@@ -15,7 +15,7 @@ const display = (p) => p.replace('+351', '').replace(/(\d{3})(\d{3})(\d{3})/, '$
             <div class="loc-meta">
               <div>
                 <p class="l">TELEFONE</p>
-                <a href={`tel:${l.phone}`}>{display(l.phone)}</a>
+                {l.phones.map((p) => <a href={`tel:${p}`} style="display:block">{display(p)}</a>)}
               </div>
               <div>
                 <p class="l">HORÁRIO</p>
