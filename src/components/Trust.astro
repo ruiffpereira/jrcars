@@ -1,27 +1,21 @@
 ---
-const items = [
-  { t: 'Garantia 18+ meses', s: 'Em todas as viaturas', d: 'M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5l8-3z M9 12l2 2 4-4' },
-  { t: 'Financiamento', s: 'Até 120 meses', rect: true },
-  { t: 'Entrega em casa', s: 'Em todo o país', d: 'M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z' },
-  { t: 'Aceitamos retoma', s: 'Pelo melhor valor', d: 'M4 12a8 8 0 0114-5M20 12a8 8 0 01-14 5 M17 2v5h-5M7 22v-5h5' },
+import { company } from '../data/cars.js';
+// O lema do stand: só as três palavras, sem texto por baixo.
+const icons = [
+  'M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5l8-3z M9 12l2 2 4-4',
+  'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z M12 9a3 3 0 100 6 3 3 0 000-6z',
+  'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',
 ];
 ---
-<section class="trust" aria-label="Vantagens JRcars">
-  <div class="wrap trust-in">
-    {items.map((it) => (
-      <div class="trust-item">
+<section class="trust" id="lema" aria-label={company.motto.join(', ')}>
+  <ul class="wrap trust-in">
+    {company.motto.map((word, i) => (
+      <li class="trust-item">
         <span class="trust-ico">
-          {it.rect ? (
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg>
-          ) : (
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d={it.d} /></svg>
-          )}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons[i]} /></svg>
         </span>
-        <div>
-          <p class="trust-t">{it.t}</p>
-          <p class="trust-s">{it.s}</p>
-        </div>
-      </div>
+        <p class="trust-t">{word}</p>
+      </li>
     ))}
-  </div>
+  </ul>
 </section>

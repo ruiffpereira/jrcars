@@ -80,19 +80,36 @@ export function similarCars(car, howMany = 4) {
 
 // Dados da empresa — usados em contactos e SEO (JSON-LD).
 export const company = {
-  name: 'JRcars',
-  legalName: 'JRcars — Comércio de Automóveis',
-  description: 'Stand de automóveis usados certificados em Ponte de Lima. Viaturas nacionais com histórico comprovado, garantia mínima de 18 meses e financiamento à medida.',
+  name: 'JRCARS',
+  legalName: 'JRCARS — Comércio de Automóveis',
+  description: 'Stand de automóveis usados e seminovos em Ponte de Lima. Confiança, transparência e qualidade.',
+  motto: ['Confiança', 'Transparência', 'Qualidade'],
+  instagram: 'https://www.instagram.com/jrcars_stand/',
+  // Um só interruptor do financiamento (secção, simuladores, menu, palavras-chave).
+  // Desligado: o dono não confirmou condições nem TAEG. Para ligar de novo: true.
+  financing: false,
   url: 'https://jrcars.rufvision.com',
   phone: '+351935871661',
   // WhatsApp do stand, só dígitos com indicativo (formato do wa.me); troca-se aqui, e só aqui (DEC-117).
   whatsapp: '351935871661',
-  // Vazio = não se mostra (nem no JSON-LD): o dono ainda não confirmou o email nem o horário.
+  // Vazio = não se mostra (nem no JSON-LD): o dono ainda não confirmou o email.
   email: '',
   locations: [
-    { city: 'Ponte de Lima', street: 'Rua do Senhor de Pias, N.º 1414', postal: '4990-351', phone: '+351935871661', hours: '' },
+    { city: 'Ponte de Lima', street: 'Rua do Senhor de Pias, N.º 1414', postal: '4990-351', phone: '+351935871661' },
   ],
 };
+
+// Horário do stand: texto para o Contacto e o mesmo horário para o JSON-LD (SEO).
+export const hours = [
+  { days: 'Segunda a sexta', time: '9h30–12h30 · 14h30–19h00' },
+  { days: 'Sábado', time: '10h00–17h00' },
+  { days: 'Domingo', time: 'Sob marcação' },
+];
+export const openingHoursLd = [
+  { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:30', closes: '12:30' },
+  { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '14:30', closes: '19:00' },
+  { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Saturday', opens: '10:00', closes: '17:00' },
+];
 
 // Ligação para abrir o WhatsApp do stand com a mensagem já escrita.
 export const whatsappLink = (message) =>

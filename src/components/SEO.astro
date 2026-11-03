@@ -1,5 +1,5 @@
 ---
-import { cars, company } from '../data/cars.js';
+import { cars, company, openingHoursLd } from '../data/cars.js';
 
 export interface Props {
   title?: string;
@@ -11,9 +11,10 @@ export interface Props {
 }
 
 const {
-  title = 'JRcars — Automóveis Usados Certificados em Ponte de Lima',
+  title = 'JRCARS — Automóveis Usados e Seminovos em Ponte de Lima',
   description = company.description,
-  image = 'https://images.unsplash.com/photo-1617531653332-bd46c24f2068?w=1200&q=85',
+  // Sem imagem própria: a foto de uma viatura do stock (nunca uma foto genérica a sugerir um espaço).
+  image = cars[0]?.imgLarge ?? cars[0]?.img,
   extraLd,
 } = Astro.props;
 
@@ -34,7 +35,8 @@ const dealerLd = {
   telephone: company.phone,
   ...(company.email ? { email: company.email } : {}),
   image,
-  priceRange: '€€€',
+  openingHoursSpecification: openingHoursLd,
+  sameAs: [company.instagram],
   areaServed: 'PT',
   address: {
     '@type': 'PostalAddress',
@@ -48,7 +50,7 @@ const dealerLd = {
 const inventoryLd = {
   '@context': 'https://schema.org',
   '@type': 'ItemList',
-  name: 'Viaturas disponíveis — JRcars',
+  name: 'Viaturas disponíveis — JRCARS',
   numberOfItems: cars.length,
   itemListElement: cars.map((c, i) => ({
     '@type': 'ListItem',
@@ -82,7 +84,7 @@ const inventoryLd = {
 <meta name="robots" content="index, follow, max-image-preview:large" />
 <meta name="theme-color" content="#14161a" />
 <meta name="author" content={company.name} />
-<meta name="keywords" content="carros usados, automóveis usados, stand de carros, financiamento automóvel, retoma, Ponte de Lima, viaturas certificadas, JRcars" />
+<meta name="keywords" content={`carros usados, carros seminovos, automóveis usados, stand de carros, importação automóvel, registo automóvel, matrículas, Ponte de Lima, JRCARS${company.financing ? ', financiamento automóvel' : ''}`} />
 
 <!-- Open Graph -->
 <meta property="og:type" content="website" />

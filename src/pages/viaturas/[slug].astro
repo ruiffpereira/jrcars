@@ -28,10 +28,10 @@ const specs = [
   ['Estado', car.semi ? 'Seminovo' : 'Usado'],
 ].filter(Boolean);
 
-const title = `${car.name}${car.year ? ` ${car.year}` : ''} — ${price} | JRcars`;
+const title = `${car.name}${car.year ? ` ${car.year}` : ''} — ${price} | JRCARS`;
 const description =
   `${car.name}${car.year ? ` de ${car.year}` : ''}${car.km > 0 ? `, ${fmt(car.km)} km` : ''}, ${car.fuel}, por ${price}. ` +
-  'Veja as fotos, simule a prestação e fale com a JRcars pelo WhatsApp.';
+  'Veja as fotos e fale com a JRCARS pelo WhatsApp.';
 
 const carLd = {
   '@context': 'https://schema.org',
@@ -101,7 +101,7 @@ const breadcrumbLd = {
             <a class="btn-main btn-wide" href={interestHref} target="_blank" rel="noopener">Tenho interesse</a>
             <p class="car-hint">Abre o WhatsApp com a mensagem já escrita.</p>
           </div>
-          <Simulador price={car.price} />
+          {company.financing && <Simulador price={car.price} />}
         </div>
 
         <dl class="specs">

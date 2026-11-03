@@ -193,8 +193,9 @@ html:not(.js) .tool-btn { display: none; }
 
 /* ── Confiança ── */
 .trust { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg2); padding: 10px 0; }
-.trust-in { display: grid; grid-template-columns: 1fr 1fr; }
-.trust-item { display: flex; align-items: center; gap: 10px; padding: 12px 4px; }
+.trust-in { display: grid; grid-template-columns: repeat(3, 1fr); list-style: none; margin-block: 0; }
+.trust-item { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 4px; text-align: center; }
+@media (min-width: 640px) { .trust-item { flex-direction: row; justify-content: center; gap: 12px; } }
 .trust-ico { width: 34px; height: 34px; border-radius: 9px; background: var(--bg3); display: flex; align-items: center; justify-content: center; color: var(--red-text); flex-shrink: 0; }
 .trust-ico svg { width: 18px; height: 18px; }
 .trust-t { font-size: 13.5px; font-weight: 600; line-height: 1.25; }
@@ -327,8 +328,7 @@ footer { border-top: 1px solid var(--line); padding: 24px 0; }
   .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
   .view-toggle { display: none; }
   .card-price { font-size: 1.2rem; }
-  .serv-grid { grid-template-columns: repeat(3, 1fr); }
-  .trust-in { grid-template-columns: repeat(4, 1fr); }
+  .serv-grid { grid-template-columns: repeat(4, 1fr); }
   .hero h1 { font-size: 2.2rem; }
   .search { max-width: 640px; }
 }
@@ -529,3 +529,17 @@ footer { border-top: 1px solid var(--line); padding: 24px 0; }
   .topbar-search { display: none; }
   .topbar-links { gap: 20px; }
 }
+
+/* ── Horário, Instagram e Sobre (JRCARS: só factos confirmados) ── */
+.hours { margin: 0; display: grid; grid-template-columns: auto 1fr; column-gap: 18px; }
+.hours div { display: contents; }
+.hours dt, .hours dd { padding: 2px 0; }
+.hours dt { color: var(--muted); }
+.hours dd { margin: 0; }
+.insta-link { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; }
+.insta-link svg, .foot-insta svg { width: 22px; height: 22px; }
+.foot-insta { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: var(--muted); }
+.foot-insta:hover { color: var(--text); }
+.about-solo { grid-template-columns: 1fr; }
+.about-motto { font-family: var(--disp); font-weight: 700; color: var(--red-text) !important; }
+@media (max-width: 639px) { .foot-insta { margin-left: -11px; } }

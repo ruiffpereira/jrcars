@@ -1,21 +1,21 @@
 ---
-import { whatsappLink } from '../data/cars.js';
+import { company, whatsappLink } from '../data/cars.js';
 
 export interface Props {
   // Mensagem do WhatsApp (a página de um carro passa a do carro). Sem ela, usa a geral.
   whatsappText?: string;
 }
-const { whatsappText = 'Olá, gostava de saber mais sobre as viaturas da JRcars.' } = Astro.props;
+const { whatsappText = 'Olá, gostava de saber mais sobre as viaturas da JRCARS.' } = Astro.props;
 const waHref = whatsappLink(whatsappText);
 const home = '/';
 ---
 <!-- Computador: barra fina em cima, em vidro. No telemóvel fica só o logótipo (sem fixar). -->
 <header class="topbar glass" id="nav">
   <div class="wrap topbar-in">
-    <a href={home} class="logo" aria-label="JRcars — página inicial">JR<span>cars</span></a>
+    <a href={home} class="logo" aria-label="JRCARS — página inicial">JR<span>cars</span></a>
     <nav class="topbar-links" aria-label="Navegação principal">
       <a href={`${home}#catalogo`}>Carros</a>
-      <a href={`${home}#financiamento`}>Financiamento</a>
+      {company.financing && <a href={`${home}#financiamento`}>Financiamento</a>}
       <a href={`${home}#servicos`}>Serviços</a>
       <a href={`${home}#sobre`}>Sobre</a>
       <a href={`${home}#contacto`}>Contacto</a>
