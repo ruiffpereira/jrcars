@@ -1,114 +1,97 @@
 ---
-import { cars, brands, fuels, fmt } from '../data/cars.js';
+import { cars, brands, fuels, bodies, priceSteps, kmSteps, fmt } from '../data/cars.js';
+import CarCard from './CarCard.astro';
+
+const PAGE_SIZE = 24;
 ---
-<section id="catalogo" aria-labelledby="catalogo-h">
+<section id="catalogo" class="catalog" aria-labelledby="catalogo-h">
   <div class="wrap">
-    <div class="cat-head rv">
-      <div class="sec-head" style="margin-bottom:0">
-        <p class="eyebrow">Stock Disponível</p>
-        <h2 id="catalogo-h">As Nossas Viaturas</h2>
+    <h2 id="catalogo-h" class="cat-title">Carros <span class="cat-count" id="count" aria-live="polite">{cars.length} {cars.length === 1 ? 'carro' : 'carros'}</span></h2>
+
+    <div class="toolbar glass">
+      <button class="tool-btn filters-toggle" id="filtersToggle" type="button" aria-expanded="false" aria-controls="filters">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+        Filtros<span class="badge-n" id="filtersBadge" hidden></span>
+      </button>
+      <div class="tool-sort">
+        <label class="sr-only" for="fSort">Ordenar por</label>
+        <select class="sel" id="fSort">
+          <option value="default">Destaques</option>
+          <option value="price-asc">Preço: menor</option>
+          <option value="price-desc">Preço: maior</option>
+          <option value="year-desc">Ano: mais novo</option>
+          <option value="km-asc">Menos km</option>
+        </select>
       </div>
-    </div>
+      <button class="tool-btn view-toggle" id="viewToggle" type="button" aria-pressed="false" aria-label="Ver 1 carro por linha, em grande">
+        <svg class="ico-one" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+        <svg class="ico-two" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.500"/><rect x="13" y="3" width="8" height="8" rx="1.500"/><rect x="3" y="13" width="8" height="8" rx="1.500"/><rect x="13" y="13" width="8" height="8" rx="1.500"/></svg>
+      </button>
 
-    <button class="filters-toggle" id="filtersToggle" type="button" aria-expanded="false" aria-controls="filters">
-      <span class="ft-left">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
-        Filtrar viaturas
-      </span>
-      <svg class="ft-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-    </button>
-
-    <form class="filters rv" id="filters" aria-label="Filtrar viaturas">
-      <div class="f-grp">
-        <label for="fBrand">Marca</label>
-        <div class="f-sel-wrap">
-          <select class="f-sel" id="fBrand">
-            <option value="all">Todas as marcas</option>
+      <form class="filters" id="filters" aria-label="Filtrar carros">
+        <div class="f-grp">
+          <label for="fBrand">Marca</label>
+          <select class="sel" id="fBrand">
+            <option value="all">Todas</option>
             {brands.map((b) => <option value={b}>{b}</option>)}
           </select>
         </div>
-      </div>
-      <div class="f-grp">
-        <label for="fFuel">Combustível</label>
-        <div class="f-sel-wrap">
-          <select class="f-sel" id="fFuel">
+        <div class="f-grp">
+          <label for="fFuel">Combustível</label>
+          <select class="sel" id="fFuel">
             <option value="all">Todos</option>
             {fuels.map((f) => <option value={f}>{f}</option>)}
           </select>
         </div>
-      </div>
-      <div class="f-grp">
-        <label for="fPrice">Preço até</label>
-        <div class="f-sel-wrap">
-          <select class="f-sel" id="fPrice">
-            <option value="999999">Qualquer preço</option>
-            <option value="25000">Até € 25.000</option>
-            <option value="40000">Até € 40.000</option>
-            <option value="60000">Até € 60.000</option>
-            <option value="100000">Até € 100.000</option>
-          </select>
-        </div>
-      </div>
-      <div class="f-grp">
-        <label for="fKm">Quilómetros até</label>
-        <div class="f-sel-wrap">
-          <select class="f-sel" id="fKm">
-            <option value="999999">Qualquer km</option>
-            <option value="20000">Até 20.000 km</option>
-            <option value="50000">Até 50.000 km</option>
-            <option value="100000">Até 100.000 km</option>
-          </select>
-        </div>
-      </div>
-      <div class="f-grp">
-        <label for="fSort">Ordenar por</label>
-        <div class="f-sel-wrap">
-          <select class="f-sel" id="fSort">
-            <option value="recent">Mais recentes</option>
-            <option value="price-asc">Preço: menor primeiro</option>
-            <option value="price-desc">Preço: maior primeiro</option>
-            <option value="km-asc">Menos quilómetros</option>
-          </select>
-        </div>
-      </div>
-      <button class="f-clear" id="fClear" type="button">Limpar</button>
-    </form>
-
-    <p class="cat-count" id="count" aria-live="polite"></p>
-
-    <div class="grid" id="grid">
-      {cars.map((c) => (
-        <article
-          class="card"
-          data-brand={c.brand}
-          data-fuel={c.fuel}
-          data-price={c.price}
-          data-km={c.km}
-          data-year={c.year ?? 0}
-        >
-          <div class="card-img">
-            <img src={c.img} width="700" height="481" alt={`${c.name} usado à venda`} loading="lazy" />
-            <div class="card-badges">
-              {c.semi ? <span class="badge semi">Seminovo</span> : <span class="badge">Usado</span>}
-            </div>
+        {bodies.length > 0 && (
+          <div class="f-grp">
+            <label for="fBody">Carroçaria</label>
+            <select class="sel" id="fBody">
+              <option value="all">Todas</option>
+              {bodies.map((b) => <option value={b}>{b}</option>)}
+            </select>
           </div>
-          <div class="card-body">
-            <h3 class="card-name">{c.name}</h3>
-            <div class="card-specs">
-              {c.year && <span class="spec">{c.year}</span>}
-              {c.km > 0 && <span class="spec">{fmt(c.km)} km</span>}
-              <span class="spec">{c.fuel}</span>
-            </div>
-            <div class="card-foot">
-              <div class="card-price">
-                <p class="pl">Desde</p>
-                <p class="pv">€ {fmt(c.price)}</p>
-              </div>
-              <button class="card-btn" data-nav="contacto" aria-label={`Pedir informações sobre ${c.name}`}>Detalhes</button>
-            </div>
-          </div>
-        </article>
-      ))}
+        )}
+        <div class="f-grp">
+          <label for="fPrice">Preço até</label>
+          <select class="sel" id="fPrice">
+            <option value="all">Qualquer</option>
+            {priceSteps.map((p) => <option value={p}>{fmt(p)} €</option>)}
+          </select>
+        </div>
+        <div class="f-grp">
+          <label for="fKm">Quilómetros até</label>
+          <select class="sel" id="fKm">
+            <option value="all">Qualquer</option>
+            {kmSteps.map((k) => <option value={k}>{fmt(k)} km</option>)}
+          </select>
+        </div>
+        <button class="f-clear" id="fClear" type="button">Limpar filtros</button>
+      </form>
     </div>
+
+    <div class="grid" id="grid" data-page-size={PAGE_SIZE}>
+      {cars.map((c, i) => <CarCard car={c} filterable eager={i < 4} hidden={i >= PAGE_SIZE} />)}
+    </div>
+    <!-- A escolha de 1 ou 2 por linha lê-se antes de a página se desenhar, para não saltar. -->
+    <script is:inline>
+      try {
+        if (localStorage.getItem('jrcars-vista') === 'um') {
+          document.getElementById('grid').classList.add('um');
+          document.getElementById('viewToggle').setAttribute('aria-pressed', 'true');
+        }
+      } catch (e) {}
+    </script>
+
+    <div class="empty" id="empty" hidden>
+      <p class="empty-t">Nenhum carro corresponde à sua pesquisa.</p>
+      <button class="btn-ghost" id="emptyClear" type="button">Limpar filtros</button>
+    </div>
+
+    <div class="more" id="more" hidden={cars.length <= PAGE_SIZE}>
+      <p class="more-info" id="showing"></p>
+      <button class="btn-main" id="moreBtn" type="button">Ver mais</button>
+    </div>
+    <noscript><style>.card[hidden] { display: flex !important; } .more { display: none !important; }</style></noscript>
   </div>
 </section>

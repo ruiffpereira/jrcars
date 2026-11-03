@@ -25,12 +25,58 @@ if (!liveCars) {
   console.warn('[standvirtual] Sem credenciais configuradas — a usar viaturas de demonstração (ver .env.example).');
 }
 
-export const cars = liveCars ?? demoCars;
+// O endereço de cada carro vem do id (que não muda), nunca do título: assim o link
+// continua o mesmo se o stand editar o anúncio. Se dois ids dessem o mesmo texto, o
+// segundo leva -2, -3…
+const toSlug = (text) =>
+  String(text)
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+function addSlugs(list) {
+  const used = new Set();
+  return list.map((car) => {
+    const base = toSlug(car.id) || 'viatura';
+    let slug = base;
+    for (let n = 2; used.has(slug); n++) slug = `${base}-${n}`;
+    used.add(slug);
+    return { ...car, slug };
+  });
+}
+
+export const cars = addSlugs(liveCars ?? demoCars);
 
 export const brands = [...new Set(cars.map(c => c.brand))].sort();
 export const fuels  = [...new Set(cars.map(c => c.fuel))].sort();
+// Carroçaria (SUV, Carrinha…): o StandVirtual ainda não a traz, por isso hoje é vazio
+// e não há atalho «SUV». Quando o campo `body` existir nos carros, aparece sozinho.
+export const bodies = [...new Set(cars.map(c => c.body).filter(Boolean))].sort();
 
-export const fmt = n => n.toLocaleString('pt-PT');
+export { fmt, fmtPrice } from '../lib/financing.js';
+
+// Degraus dos filtros de preço e quilómetros: só os que separam os carros que existem
+// (um degrau que não deixa nenhum carro, ou que os deixa todos, não aparece).
+const PRICE_STEPS = [15000, 20000, 30000, 40000, 60000, 100000];
+const KM_STEPS = [20000, 50000, 100000, 150000];
+
+function usefulSteps(steps, field) {
+  return steps.filter((step) => {
+    const count = cars.filter((c) => c[field] <= step).length;
+    return count > 0 && count < cars.length;
+  });
+}
+export const priceSteps = usefulSteps(PRICE_STEPS, 'price');
+export const kmSteps = usefulSteps(KM_STEPS, 'km');
+
+// Carros parecidos: mesma marca primeiro, depois o preço mais próximo.
+export function similarCars(car, howMany = 4) {
+  const others = cars.filter((c) => c.slug !== car.slug);
+  const distance = (c) => (c.brand === car.brand ? 0 : 1_000_000) + Math.abs(c.price - car.price);
+  return others.sort((a, b) => distance(a) - distance(b)).slice(0, howMany);
+}
 
 // Dados da empresa — usados em contactos e SEO (JSON-LD).
 export const company = {
@@ -39,9 +85,16 @@ export const company = {
   description: 'Stand de automóveis usados certificados em Lisboa e Porto. Viaturas nacionais com histórico comprovado, garantia mínima de 18 meses e financiamento à medida.',
   url: 'https://www.jrcars.pt',
   phone: '+351912345678',
+  // WhatsApp do stand, só dígitos com indicativo (formato do wa.me). NÚMERO DE EXEMPLO:
+  // o do dono troca-se aqui, e só aqui (DEC-117).
+  whatsapp: '351912345678',
   email: 'info@jrcars.pt',
   locations: [
     { city: 'Lisboa', street: 'Av. da Liberdade, 1250', postal: '1250-001', phone: '+351912345678', hours: 'Seg–Dom · 09h–20h' },
     { city: 'Porto',  street: 'Av. da Boavista, 4100',  postal: '4100-001', phone: '+351913456789', hours: 'Seg–Dom · 09h–20h' },
   ],
 };
+
+// Ligação para abrir o WhatsApp do stand com a mensagem já escrita.
+export const whatsappLink = (message) =>
+  `https://wa.me/${company.whatsapp}?text=${encodeURIComponent(message)}`;

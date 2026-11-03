@@ -1,0 +1,49 @@
+---
+import { fmt, fmtPrice } from '../data/cars.js';
+
+export interface Props {
+  car: any;
+  // As primeiras fotos da página carregam já; as outras só quando se aproximam do ecrã.
+  eager?: boolean;
+  // Só a página inicial: o filtro e a pesquisa leem estes atributos.
+  filterable?: boolean;
+  // Cartões além dos primeiros 24 nascem escondidos; o «Ver mais» mostra-os.
+  hidden?: boolean;
+}
+const { car, eager = false, filterable = false, hidden = false } = Astro.props;
+const searchText = [car.name, car.brand, car.fuel, car.year, car.body].filter(Boolean).join(' ');
+const details = [car.year, car.fuel].filter(Boolean).join(' · ');
+---
+<a
+  class="card"
+  href={`/viaturas/${car.slug}/`}
+  hidden={hidden}
+  data-brand={filterable ? car.brand : undefined}
+  data-fuel={filterable ? car.fuel : undefined}
+  data-body={filterable ? (car.body ?? '') : undefined}
+  data-price={filterable ? car.price : undefined}
+  data-km={filterable ? car.km : undefined}
+  data-year={filterable ? (car.year ?? 0) : undefined}
+  data-text={filterable ? searchText : undefined}
+>
+  <span class="card-img">
+    <img
+      src={car.img}
+      width="700"
+      height="525"
+      alt=""
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : undefined}
+      decoding="async"
+    />
+    <span class={car.semi ? 'tag tag-red' : 'tag'}>{car.semi ? 'Seminovo' : 'Usado'}</span>
+  </span>
+  <span class="card-body">
+    <span class="card-top">
+      <span class="card-price">{fmtPrice(car.price)}</span>
+      {car.km > 0 && <span class="card-km">{fmt(car.km)} km</span>}
+    </span>
+    <span class="card-name">{car.name}</span>
+    <span class="card-meta">{details}</span>
+  </span>
+</a>

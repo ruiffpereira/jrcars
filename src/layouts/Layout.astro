@@ -5,16 +5,21 @@ import '../styles/global.css';
 export interface Props {
   title?: string;
   description?: string;
+  image?: string;
+  extraLd?: object[];
+  // Para onde salta o «Saltar para o conteúdo» (teclado).
+  skipTo?: string;
+  skipLabel?: string;
 }
-const { title, description } = Astro.props;
+const { title, description, image, extraLd, skipTo = 'conteudo', skipLabel = 'Saltar para o conteúdo' } = Astro.props;
 ---
 <!DOCTYPE html>
 <html lang="pt-PT">
   <head>
-    <SEO title={title} description={description} />
+    <SEO title={title} description={description} image={image} extraLd={extraLd} />
   </head>
   <body>
-    <a href="#catalogo" class="skip-link">Saltar para as viaturas</a>
+    <a href={`#${skipTo}`} class="skip-link">{skipLabel}</a>
     <slot />
     <script is:inline>
       if ('serviceWorker' in navigator) {

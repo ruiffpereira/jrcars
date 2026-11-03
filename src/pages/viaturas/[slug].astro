@@ -1,0 +1,145 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import CarCard from '../../components/CarCard.astro';
+import Simulador from '../../components/Simulador.astro';
+import { cars, company, fmt, fmtPrice, similarCars, whatsappLink } from '../../data/cars.js';
+
+// Uma página estática por carro, gerada dos mesmos dados da página inicial.
+export function getStaticPaths() {
+  return cars.map((car) => ({ params: { slug: car.slug }, props: { car } }));
+}
+
+const { car } = Astro.props;
+const pageUrl = new URL(`/viaturas/${car.slug}/`, Astro.site).href;
+const photos = car.photos ?? [car.imgLarge ?? car.img];
+const price = fmtPrice(car.price);
+const whatsappText = `Olá, tenho interesse no ${car.name} (${price}): ${pageUrl}`;
+const interestHref = whatsappLink(whatsappText);
+const similar = similarCars(car);
+
+const specs = [
+  ['Marca', car.brand],
+  car.year ? ['Ano', String(car.year)] : null,
+  car.km > 0 ? ['Quilómetros', `${fmt(car.km)} km`] : null,
+  ['Combustível', car.fuel],
+  car.body ? ['Carroçaria', car.body] : null,
+  ['Estado', car.semi ? 'Seminovo' : 'Usado'],
+].filter(Boolean);
+
+const title = `${car.name}${car.year ? ` ${car.year}` : ''} — ${price} | JRcars`;
+const description =
+  `${car.name}${car.year ? ` de ${car.year}` : ''}${car.km > 0 ? `, ${fmt(car.km)} km` : ''}, ${car.fuel}, por ${price}. ` +
+  'Veja as fotos, simule a prestação e fale com a JRcars pelo WhatsApp.';
+
+const carLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Car',
+  name: car.name,
+  url: pageUrl,
+  brand: { '@type': 'Brand', name: car.brand },
+  ...(car.year ? { vehicleModelDate: String(car.year) } : {}),
+  fuelType: car.fuel,
+  ...(car.km > 0 ? { mileageFromOdometer: { '@type': 'QuantitativeValue', value: car.km, unitCode: 'KMT' } } : {}),
+  image: photos,
+  offers: {
+    '@type': 'Offer',
+    price: car.price,
+    priceCurrency: 'EUR',
+    url: pageUrl,
+    availability: 'https://schema.org/InStock',
+    itemCondition: 'https://schema.org/UsedCondition',
+    seller: { '@type': 'AutoDealer', name: company.name },
+  },
+};
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Carros', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: car.name, item: pageUrl },
+  ],
+};
+---
+<Layout title={title} description={description} image={photos[0]} extraLd={[carLd, breadcrumbLd]} skipTo="conteudo">
+  <Nav whatsappText={whatsappText} />
+  <main id="conteudo" class="car-page">
+    <div class="wrap">
+      <a class="back" href="/#catalogo">← Todos os carros</a>
+
+      <div class="car-top">
+        <div class="gallery-box">
+          <div class="gallery" id="gallery" tabindex="0" role="region" aria-label={`Fotos de ${car.name}`}>
+            {photos.map((photo, i) => (
+              <img
+                src={photo}
+                width="1080"
+                height="810"
+                alt={i === 0 ? `${car.name} usado à venda` : `${car.name}, foto ${i + 1}`}
+                loading={i === 0 ? 'eager' : 'lazy'}
+                fetchpriority={i === 0 ? 'high' : undefined}
+                decoding="async"
+              />
+            ))}
+          </div>
+          <span class={car.semi ? 'tag tag-red tag-glass' : 'tag tag-glass'}>{car.semi ? 'Seminovo' : 'Usado'}</span>
+          {photos.length > 1 && (
+            <>
+              <span class="gallery-count tag-glass" id="galleryCount" aria-hidden="true">1 / {photos.length}</span>
+              <button class="gallery-nav prev" id="galleryPrev" type="button" aria-label="Foto anterior">‹</button>
+              <button class="gallery-nav next" id="galleryNext" type="button" aria-label="Foto seguinte">›</button>
+            </>
+          )}
+        </div>
+
+        <div class="car-side">
+          <div class="car-head">
+            <h1 class="car-title">{car.name}</h1>
+            <p class="car-price">{price}</p>
+            <p class="car-sub">{[car.year, car.km > 0 ? `${fmt(car.km)} km` : null, car.fuel].filter(Boolean).join(" · ")}</p>
+            <a class="btn-main btn-wide" href={interestHref} target="_blank" rel="noopener">Tenho interesse</a>
+            <p class="car-hint">Abre o WhatsApp com a mensagem já escrita.</p>
+          </div>
+          <Simulador price={car.price} />
+        </div>
+
+        <dl class="specs">
+          {specs.map(([label, value]) => (
+            <div class="spec-row"><dt>{label}</dt><dd>{value}</dd></div>
+          ))}
+        </dl>
+
+      {similar.length > 0 && (
+        <section class="car-similar" aria-labelledby="car-sim-h">
+          <h2 id="car-sim-h" class="h2-sm">Carros parecidos</h2>
+          <div class="grid">
+            {similar.map((c) => <CarCard car={c} />)}
+          </div>
+        </section>
+      )}
+      </div>
+    </div>
+  </main>
+  <Footer />
+</Layout>
+
+<script>
+  import { startSimulator } from '../../lib/simulador.js';
+  import { hideDockWhenTyping } from '../../lib/teclado.js';
+
+  startSimulator();
+  hideDockWhenTyping();
+
+  /* galeria: deslizar com o dedo (scroll-snap); contador e setas */
+  const gallery = document.getElementById('gallery');
+  const counter = document.getElementById('galleryCount');
+  const photoCount = gallery ? gallery.children.length : 0;
+  const currentPhoto = () => Math.round(gallery.scrollLeft / gallery.clientWidth);
+  gallery?.addEventListener('scroll', () => {
+    if (counter) counter.textContent = currentPhoto() + 1 + ' / ' + photoCount;
+  }, { passive: true });
+  const go = (step) => gallery.scrollTo({ left: (currentPhoto() + step) * gallery.clientWidth, behavior: 'smooth' });
+  document.getElementById('galleryPrev')?.addEventListener('click', () => go(-1));
+  document.getElementById('galleryNext')?.addEventListener('click', () => go(1));
+</script>

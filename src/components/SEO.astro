@@ -5,15 +5,23 @@ export interface Props {
   title?: string;
   description?: string;
   image?: string;
+  // Dados estruturados próprios da página (a página de um carro passa o seu `Car`).
+  // Sem isto, a página leva a lista de todas as viaturas.
+  extraLd?: object[];
 }
 
 const {
   title = 'JRcars — Automóveis Usados Certificados em Lisboa e Porto',
   description = company.description,
   image = 'https://images.unsplash.com/photo-1617531653332-bd46c24f2068?w=1200&q=85',
+  extraLd,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+
+// Os dados vêm de fora (StandVirtual): um "<" no texto não pode fechar o <script>.
+const safeJson = (data: object) =>
+  JSON.stringify(data).replace(/</g, String.fromCharCode(92) + 'u003c');
 
 // JSON-LD: stand automóvel (AutoDealer) com localizações + lista de viaturas
 const dealerLd = {
@@ -115,5 +123,5 @@ const inventoryLd = {
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Schibsted+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet" />
 
 <!-- Structured data -->
-<script type="application/ld+json" set:html={JSON.stringify(dealerLd)} />
-<script type="application/ld+json" set:html={JSON.stringify(inventoryLd)} />
+<script type="application/ld+json" set:html={safeJson(dealerLd)} />
+{extraLd ? extraLd.map((ld) => <script type="application/ld+json" set:html={safeJson(ld)} />) : <script type="application/ld+json" set:html={safeJson(inventoryLd)} />}

@@ -1,0 +1,39 @@
+---
+// Simulador de financiamento. Sem `price`: 3 sliders (secção da página inicial).
+// Com `price`: o valor do carro é fixo (página de cada carro). A conta está em lib/financing.js.
+export interface Props {
+  price?: number;
+}
+const { price } = Astro.props;
+const fixed = price !== undefined;
+const half = fixed ? Math.floor(price / 2 / 500) * 500 : 50000;
+const startDown = fixed ? Math.min(Math.round((price * 0.1) / 500) * 500, half) : 6000;
+---
+<div class="calc" id="simulador" data-price={fixed ? price : undefined}>
+  <h3 class="calc-h">Simulador de Financiamento</h3>
+  {!fixed && (
+    <div class="slider-grp">
+      <div class="slider-top"><label class="slider-label" for="sPrice">Valor da viatura</label><span class="slider-val" id="vPrice"></span></div>
+      <input type="range" id="sPrice" min="5000" max="100000" step="500" value="32000" />
+    </div>
+  )}
+  <div class="slider-grp">
+    <div class="slider-top"><label class="slider-label" for="sDown">Entrada inicial</label><span class="slider-val" id="vDown"></span></div>
+    <input type="range" id="sDown" min="0" max={half} step="500" value={startDown} />
+  </div>
+  <div class="slider-grp">
+    <div class="slider-top"><label class="slider-label" for="sTerm">Prazo</label><span class="slider-val" id="vTerm"></span></div>
+    <input type="range" id="sTerm" min="12" max="120" step="6" value="72" />
+  </div>
+  <div class="fin-result" aria-live="polite">
+    <p class="fin-res-label">Mensalidade estimada</p>
+    <p class="fin-total" id="vMonthly"></p>
+    <div class="fin-lines">
+      <div class="fin-line"><span>Valor financiado</span><span id="lFin"></span></div>
+      <div class="fin-line"><span>Prazo</span><span id="lTerm"></span></div>
+      <div class="fin-line"><span>TAEG indicativa</span><span>8,9%</span></div>
+      <div class="fin-line"><span>Total a pagar</span><span id="lTotal"></span></div>
+    </div>
+    <p class="fin-note">* Simulação indicativa, sem caráter contratual. Sujeita a aprovação.</p>
+  </div>
+</div>

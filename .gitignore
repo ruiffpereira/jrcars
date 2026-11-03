@@ -8,3 +8,7 @@ dist/
 
 # Design-flow screenshots (artefactos pesados de review)
 .design/**/screenshots/
+
+# Capturas e medições do design (ficheiros pesados)
+.capturas/
+.build.log

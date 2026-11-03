@@ -3,7 +3,9 @@
 // estáticos same-origin em cache-first. Cross-origin (Unsplash, Google Fonts)
 // é deixado ao browser para evitar respostas opacas em cache.
 
-const CACHE = 'jrcars-v1';
+// Subir o número sempre que o design muda: o activate apaga as caches antigas, e os
+// telemóveis deixam de ficar presos na página velha.
+const CACHE = 'jrcars-v2';
 const SHELL = ['/', '/manifest.webmanifest', '/favicon.svg', '/icons/icon-192.png'];
 
 self.addEventListener('install', (event) => {
