@@ -17,6 +17,8 @@ const { title, description, image, extraLd, skipTo = 'conteudo', skipLabel = 'Sa
 <html lang="pt-PT">
   <head>
     <SEO title={title} description={description} image={image} extraLd={extraLd} />
+    <!-- Com JavaScript: listas à medida e folha de filtros. Sem ele, ficam os <select> do HTML. -->
+    <script is:inline>document.documentElement.classList.add("js");</script>
   </head>
   <body>
     <a href={`#${skipTo}`} class="skip-link">{skipLabel}</a>

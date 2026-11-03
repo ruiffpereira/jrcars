@@ -28,10 +28,12 @@ import Footer from '../components/Footer.astro';
   import { startCatalog } from '../lib/catalogo.js';
   import { startSimulator } from '../lib/simulador.js';
   import { hideDockWhenTyping } from '../lib/teclado.js';
+  import { startDock } from '../lib/dock.js';
 
   startCatalog();
   startSimulator();
   hideDockWhenTyping();
+  startDock();
 
   /* revelar ao passar (só as secções de baixo) */
   const ro = new IntersectionObserver((es) => es.forEach((e) => {

@@ -127,9 +127,11 @@ const breadcrumbLd = {
 <script>
   import { startSimulator } from '../../lib/simulador.js';
   import { hideDockWhenTyping } from '../../lib/teclado.js';
+  import { startDock } from '../../lib/dock.js';
 
   startSimulator();
   hideDockWhenTyping();
+  startDock();
 
   /* galeria: deslizar com o dedo (scroll-snap); contador e setas */
   const gallery = document.getElementById('gallery');

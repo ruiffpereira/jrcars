@@ -1,6 +1,8 @@
 // Catálogo da página inicial: pesquisa, atalhos, filtros, ordenação, «Ver mais» e a
 // escolha de 1 ou 2 carros por linha. Os cartões já vêm no HTML; aqui só se mostram
 // e escondem (24 de cada vez), por isso funciona bem com centenas de carros.
+import { makeLists } from './lista.js';
+
 const VIEW_KEY = 'jrcars-vista';
 const NO_FILTER = 'all';
 
@@ -48,6 +50,8 @@ export function startCatalog() {
     maxKm: byId('fKm'),
   };
   const filterKeys = Object.keys(selects);
+  // Troca os <select> por listas à medida (o <select> continua a ser a fonte dos valores).
+  const refreshLists = makeLists(byId('filters'));
 
   function matches(item) {
     const words = plain(state.q).split(' ').filter(Boolean);
@@ -79,14 +83,25 @@ export function startCatalog() {
     byId('more').hidden = n <= state.shown;
     byId('showing').textContent = 'A mostrar ' + Math.min(state.shown, n) + ' de ' + n;
     const active = activeFilters();
-    const badge = byId('filtersBadge');
-    badge.hidden = active === 0;
-    badge.textContent = String(active);
+    ['filtersBadge', 'dockBadge'].forEach((id) => {
+      const badge = byId(id);
+      badge.hidden = active === 0;
+      badge.textContent = String(active);
+    });
+    const dockSearch = byId('dockSearch');
+    if (active > 0) dockSearch.setAttribute('aria-label', 'Procurar, ' + active + (active === 1 ? ' filtro ativo' : ' filtros ativos'));
+    else dockSearch.removeAttribute('aria-label');
+    byId('sheetApply').textContent = 'Ver ' + n + (n === 1 ? ' carro' : ' carros');
   }
 
   function syncControls() {
     filterKeys.forEach((key) => { if (selects[key]) selects[key].value = state[key]; });
     byId('fSort').value = state.sort;
+    refreshLists();
+    // a pesquisa existe em dois campos (página e folha): mantêm-se iguais
+    ['q', 'qSheet'].forEach((id) => {
+      if (byId(id).value !== state.q) byId(id).value = state.q;
+    });
     document.querySelectorAll('.chip').forEach((chip) => {
       chip.setAttribute('aria-pressed', String(state[chip.dataset.filter] === chip.dataset.value));
     });
@@ -110,6 +125,7 @@ export function startCatalog() {
     filterKeys.forEach((key) => { state[key] = NO_FILTER; });
     state.q = '';
     byId('q').value = '';
+    byId('qSheet').value = '';
     state.shown = pageSize;
     render();
   }
@@ -117,6 +133,7 @@ export function startCatalog() {
   filterKeys.forEach((key) => selects[key]?.addEventListener('change', () => change(key, selects[key].value)));
   byId('fSort').addEventListener('change', (e) => change('sort', e.target.value));
   byId('q').addEventListener('input', (e) => change('q', e.target.value));
+  byId('qSheet').addEventListener('input', (e) => change('q', e.target.value));
   document.querySelectorAll('.chip').forEach((chip) => {
     chip.addEventListener('click', () => {
       const wasOn = chip.getAttribute('aria-pressed') === 'true';
@@ -132,12 +149,111 @@ export function startCatalog() {
     render();
   });
 
-  // Painel de filtros (telemóvel; no computador está sempre aberto).
+  // ── Folha de filtros (telemóvel; no computador os filtros estão sempre à vista) ──
+  const sheet = byId('filters');
+  const backdrop = byId('sheetBackdrop');
   const toggle = byId('filtersToggle');
-  toggle.addEventListener('click', () => {
-    const open = byId('filters').classList.toggle('open');
-    toggle.setAttribute('aria-expanded', String(open));
+  const phone = window.matchMedia('(max-width: 767px)');
+  let opener = null;
+
+  function sheetIsOpen() {
+    return sheet.classList.contains('open');
+  }
+
+  // Foco preso dentro da folha: Tab dá a volta.
+  function keepFocusInside(e) {
+    const focusable = [...sheet.querySelectorAll('button, input')].filter((el) => el.getClientRects().length > 0);
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (!sheet.contains(document.activeElement)) {
+      e.preventDefault();
+      first.focus();
+    } else if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
+  function onSheetKey(e) {
+    if (e.key === 'Escape') closeSheet();
+    if (e.key === 'Tab') keepFocusInside(e);
+  }
+
+  function openSheet(focusSearch) {
+    if (sheetIsOpen()) return;
+    opener = document.activeElement;
+    sheet.classList.add('open');
+    backdrop.classList.add('open');
+    document.documentElement.classList.add('sheet-open');
+    sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-modal', 'true');
+    toggle.setAttribute('aria-expanded', 'true');
+    document.addEventListener('keydown', onSheetKey);
+    (focusSearch ? byId('qSheet') : byId('sheetClose')).focus({ preventScroll: true });
+    document.dispatchEvent(new CustomEvent('sheet', { detail: { open: true } }));
+  }
+
+  function closeSheet(giveFocusBack = true) {
+    if (!sheetIsOpen()) return;
+    sheet.classList.remove('open', 'dragging');
+    sheet.style.transform = '';
+    backdrop.classList.remove('open');
+    document.documentElement.classList.remove('sheet-open');
+    sheet.removeAttribute('role');
+    sheet.removeAttribute('aria-modal');
+    toggle.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('keydown', onSheetKey);
+    document.dispatchEvent(new CustomEvent('sheet', { detail: { open: false } }));
+    if (!giveFocusBack) return;
+    // sair do campo primeiro: a barra de baixo volta a aparecer (some enquanto se escreve)
+    document.activeElement.blur();
+    const back = opener && opener.isConnected ? opener : toggle;
+    back.focus({ preventScroll: true });
+  }
+
+  toggle.addEventListener('click', () => (sheetIsOpen() ? closeSheet() : openSheet(false)));
+  byId('sheetClose').addEventListener('click', () => closeSheet());
+  backdrop.addEventListener('click', () => closeSheet());
+  byId('sheetApply').addEventListener('click', () => {
+    closeSheet();
+    byId('catalogo').scrollIntoView();
   });
+  // Se o ecrã passa a computador com a folha aberta, fecha-a.
+  phone.addEventListener('change', () => closeSheet(false));
+  byId('qSheet').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') byId('qSheet').blur();
+  });
+
+  // Deslizar para baixo pela pega fecha a folha.
+  const head = sheet.querySelector('.sheet-head');
+  let dragFrom = null;
+  head.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.sheet-x')) return;
+    dragFrom = e.clientY;
+    sheet.classList.add('dragging');
+    head.setPointerCapture(e.pointerId);
+  });
+  head.addEventListener('pointermove', (e) => {
+    if (dragFrom === null) return;
+    sheet.style.transform = 'translateY(' + Math.max(0, e.clientY - dragFrom) + 'px)';
+  });
+  function endDrag(e) {
+    if (dragFrom === null) return;
+    const moved = e.clientY - dragFrom;
+    dragFrom = null;
+    if (moved > 90) {
+      closeSheet();
+      return;
+    }
+    sheet.classList.remove('dragging');
+    sheet.style.transform = '';
+  }
+  head.addEventListener('pointerup', endDrag);
+  head.addEventListener('pointercancel', endDrag);
+
 
   // 1 ou 2 por linha. A escolha lembra-se, mas o site funciona sem localStorage.
   const viewToggle = byId('viewToggle');
@@ -154,15 +270,24 @@ export function startCatalog() {
     byId('catalogo').scrollIntoView();
   });
 
-  // «Procurar» da barra: foca a pesquisa (no topo da página).
+  // «Procurar»: no telemóvel abre a folha com o cursor na pesquisa; no computador foca a
+  // pesquisa do topo da página.
+  function goSearch() {
+    if (phone.matches) {
+      openSheet(true);
+      return;
+    }
+    window.scrollTo({ top: 0 });
+    byId('q').focus({ preventScroll: true });
+  }
   document.querySelectorAll('[data-search]').forEach((link) => {
     link.addEventListener('click', (e) => {
       e.preventDefault();
-      window.scrollTo({ top: 0 });
-      byId('q').focus({ preventScroll: true });
+      goSearch();
     });
   });
-  if (location.hash === '#pesquisa') byId('q').focus({ preventScroll: true });
+  byId('dockSearch').setAttribute('aria-haspopup', 'dialog');
+  if (location.hash === '#pesquisa') goSearch();
 
   render();
 }

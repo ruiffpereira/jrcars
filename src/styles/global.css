@@ -17,7 +17,10 @@
   --r:     12px;
   --topbar-h: 56px;
   --glass-solid: #1b1e24;
-  --glass-bg: rgba(20,22,26,.84);
+  /* vidro: translúcido, a cor da foto passa; o brightness garante o contraste */
+  --glass-bg: linear-gradient(180deg, rgba(38,42,50,.38), rgba(10,12,16,.55));
+  --glass-filter: blur(22px) saturate(180%) brightness(.5);
+  --glass-shadow: 0 14px 36px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.32), inset 0 -1px 0 rgba(255,255,255,.07), inset 0 0 22px rgba(255,255,255,.05);
 }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -38,16 +41,26 @@ h1, h2, h3 { font-family: var(--disp); font-weight: 700; letter-spacing: -.02em;
 
 .wrap { max-width: 1320px; margin: 0 auto; padding: 0 16px; }
 
-/* ── Vidro ──
-   Só nas poucas peças grandes (barras e filtros), nunca nos cartões nem atrás de texto
-   corrido. O tom escuro (.84) garante contraste AA mesmo com uma foto branca por trás.
+/* ── Vidro líquido ──
+   Só nas poucas peças grandes (barra de cima, barra de baixo, folha, lista), nunca nos
+   cartões. A foto passa por trás (blur + cor), mas o brightness escurece o que está atrás
+   para o texto branco passar o AA mesmo com uma foto branca (DEC-114; medido em prova.mjs).
    Sem suporte, ou com «reduzir transparência», fica um fundo sólido. */
-.glass { background: var(--glass-solid); }
+.glass { background: var(--glass-solid); position: relative; }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   .glass {
     background: var(--glass-bg);
-    -webkit-backdrop-filter: blur(18px) saturate(1.4);
-    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+    box-shadow: var(--glass-shadow);
+  }
+  /* borda fina e clara, mais brilhante em cima (reflexo) */
+  .glass::before, .js .filters::before {
+    content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+    background: linear-gradient(180deg, rgba(255,255,255,.7), rgba(255,255,255,.14) 38%, rgba(255,255,255,.1) 70%, rgba(255,255,255,.3));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   }
 }
 @media (prefers-reduced-transparency: reduce) {
@@ -56,18 +69,22 @@ h1, h2, h3 { font-family: var(--disp); font-weight: 700; letter-spacing: -.02em;
 
 /* ── Barra de cima (computador) / logótipo (telemóvel) ── */
 .topbar { position: relative; z-index: 100; padding-top: env(safe-area-inset-top); }
-.topbar.glass { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.topbar.glass { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+.topbar.glass::before { display: none; }
 .topbar-in { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
 .logo { font-family: var(--disp); font-size: 1.4rem; font-weight: 800; letter-spacing: -.03em; display: inline-flex; align-items: center; min-height: 44px; }
 .logo span { color: var(--red-text); }
 .topbar-links, .topbar-wa, .topbar-search { display: none; }
 
 /* ── Barra de baixo (telemóvel) ── */
-.dock { position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); max-width: 420px; margin: 0 auto; z-index: 100; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 6px; border-radius: 26px; border: 1px solid var(--line2); box-shadow: 0 10px 30px rgba(0,0,0,.45); }
-.dock a { min-height: 52px; min-width: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 20px; font-size: 12px; font-weight: 600; color: #e4e6ea; transition: background .15s; }
-.dock a:hover, .dock a:active { background: rgba(255,255,255,.12); }
-.dock svg { width: 22px; height: 22px; }
-.dock .dock-wa { color: var(--green); }
+.dock { position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); max-width: 420px; margin: 0 auto; z-index: 100; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 6px; border-radius: 30px; }
+.dock a { position: relative; z-index: 1; min-height: 52px; min-width: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 24px; font-size: 12px; font-weight: 600; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.dock svg { width: 22px; height: 22px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.45)); }
+.dock .dock-wa svg { color: var(--green); }
+/* lente: cápsula clara translúcida atrás do item activo, desliza de um para o outro */
+.dock-lens { position: absolute; z-index: 0; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 18px) / 4); border-radius: 24px; background: linear-gradient(180deg, rgba(255,255,255,.15), rgba(255,255,255,.05)); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 0 12px rgba(255,255,255,.1), 0 2px 8px rgba(0,0,0,.25); opacity: 0; transform: translateX(calc(var(--lens-i, 0) * (100% + 2px))); transition: transform .32s cubic-bezier(.3,1.25,.5,1), opacity .2s; pointer-events: none; }
+.dock.has-lens .dock-lens { opacity: 1; }
+.dock-badge { position: absolute; top: 4px; left: calc(50% + 4px); }
 html.teclado .dock { display: none; }
 /* o fim da página nunca fica por baixo da barra */
 body { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
@@ -104,27 +121,54 @@ section { padding: 48px 0; scroll-margin-top: 16px; }
 .cat-title { font-size: 1.35rem; margin-bottom: 10px; display: flex; align-items: baseline; gap: 10px; }
 .cat-count { font-family: var(--sans); font-size: 14px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
 
-.toolbar { position: sticky; top: env(safe-area-inset-top); z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px; margin-bottom: 14px; border: 1px solid var(--line2); border-radius: 16px; }
+/* A barra de filtros não fica presa ao fazer scroll: sobe com a página (ecrã mais limpo). */
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
 .tool-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; min-width: 44px; padding: 0 14px; background: var(--bg3); color: var(--text); border: 1px solid var(--line2); border-radius: 12px; font-size: 14.5px; font-weight: 600; }
 .tool-btn svg { width: 18px; height: 18px; }
 .tool-btn:hover { border-color: #fff; }
 .tool-btn[aria-expanded="true"] { border-color: var(--red-text); }
+.filters-toggle { flex: 1; }
+html:not(.js) .tool-btn { display: none; }
 .badge-n { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--red); color: #fff; font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; }
 .badge-n[hidden] { display: none; }
-.tool-sort { flex: 1; min-width: 0; }
-.sel { width: 100%; min-height: 44px; padding: 0 34px 0 12px; background-color: var(--bg3); background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 18px) 19px, calc(100% - 13px) 19px; background-size: 5px 5px; background-repeat: no-repeat; border: 1px solid var(--line2); border-radius: 12px; color: var(--text); font-family: var(--sans); font-size: 16px; font-weight: 500; -webkit-appearance: none; appearance: none; }
-.sel:hover { border-color: #fff; }
-.sel option { background: var(--bg2); }
 .view-toggle .ico-two { display: none; }
 .view-toggle[aria-pressed="true"] .ico-two { display: block; }
 .view-toggle[aria-pressed="true"] .ico-one { display: none; }
 
-.filters { display: none; flex-basis: 100%; grid-template-columns: 1fr 1fr; gap: 10px; padding: 6px 2px 2px; }
-.filters.open { display: grid; }
+/* <select> real: é a fonte dos valores e o que funciona sem JavaScript. Com JavaScript fica
+   escondido e a lista à medida (lib/lista.js) toma o lugar. */
+.sel { width: 100%; min-height: 44px; padding: 0 34px 0 12px; background-color: var(--bg3); background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 18px) 19px, calc(100% - 13px) 19px; background-size: 5px 5px; background-repeat: no-repeat; border: 1px solid var(--line2); border-radius: 12px; color: var(--text); font-family: var(--sans); font-size: 16px; font-weight: 500; -webkit-appearance: none; appearance: none; }
+.sel option { background: var(--bg2); }
+.sel-js { display: none; }
+
+/* Filtros sem JavaScript: painel simples com os <select> à vista. */
+.filters { flex-basis: 100%; padding: 10px; background: var(--bg2); border: 1px solid var(--line2); border-radius: 16px; }
+.sheet-body { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sheet-head, .filters .f-search, .sheet-apply, .sheet-backdrop { display: none; }
+.sheet-foot { margin-top: 10px; }
 .f-grp { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .f-grp label { font-size: 12px; font-weight: 600; color: #d5d8de; padding-left: 2px; }
-.f-clear { grid-column: 1 / -1; min-height: 44px; background: none; border: none; color: #fff; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.f-clear { min-height: 44px; padding: 0 14px; background: none; border: none; color: #fff; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
+/* Lista à medida (computador) e cápsulas (telemóvel): o CSS escolhe qual se vê. */
+.dd { position: relative; }
+.dd-btn { width: 100%; min-height: 44px; padding: 0 34px 0 12px; display: flex; align-items: center; text-align: left; background-color: var(--bg3); background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 18px) 19px, calc(100% - 13px) 19px; background-size: 5px 5px; background-repeat: no-repeat; border: 1px solid var(--line2); border-radius: 12px; color: var(--text); font-size: 15px; font-weight: 500; }
+.dd-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd-btn:hover, .dd-btn[aria-expanded="true"] { border-color: #fff; }
+.dd-list { position: absolute; z-index: 80; top: calc(100% + 6px); left: 0; min-width: 100%; width: max-content; max-width: 280px; max-height: 280px; overflow-y: auto; padding: 6px; list-style: none; border-radius: 18px; border: 1px solid rgba(255,255,255,.3); border-top-color: rgba(255,255,255,.55); }
+.dd-list::before { display: none; }
+.dd-list[hidden] { display: none; }
+.dd.up .dd-list { top: auto; bottom: calc(100% + 6px); }
+.dd-opt { position: relative; display: flex; align-items: center; min-height: 40px; padding: 0 14px 0 34px; border-radius: 12px; color: #fff; font-size: 15px; font-weight: 500; text-shadow: 0 1px 2px rgba(0,0,0,.5); cursor: pointer; }
+.dd-opt.on, .dd-opt:hover { background: rgba(255,255,255,.18); }
+.dd-opt[aria-selected="true"] { font-weight: 700; }
+.dd-opt[aria-selected="true"]::before { content: ''; position: absolute; left: 14px; top: 50%; width: 6px; height: 11px; border: solid #fff; border-width: 0 2px 2px 0; transform: translateY(-65%) rotate(45deg); }
+.caps { display: none; flex-wrap: wrap; gap: 8px; }
+.cap { min-height: 44px; padding: 0 18px; border-radius: 100px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.26); color: #fff; font-size: 15px; font-weight: 600; text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+.cap[aria-pressed="true"] { background: var(--red); border-color: var(--red); }
+.sheet-search { min-height: 48px; padding: 0 18px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.26); border-radius: 100px; color: #fff; font-family: var(--sans); font-size: 16px; }
+.sheet-search::placeholder { color: #eceef1; }
+.sheet-search::-webkit-search-cancel-button { display: none; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .card { display: flex; flex-direction: column; background: var(--bg2); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; transition: border-color .2s; min-width: 0; }
 .card[hidden] { display: none; }
@@ -285,7 +329,6 @@ footer { border-top: 1px solid var(--line); padding: 24px 0; }
   .card-price { font-size: 1.2rem; }
   .serv-grid { grid-template-columns: repeat(3, 1fr); }
   .trust-in { grid-template-columns: repeat(4, 1fr); }
-  .filters { grid-template-columns: repeat(3, 1fr); }
   .hero h1 { font-size: 2.2rem; }
   .search { max-width: 640px; }
 }
@@ -294,8 +337,9 @@ footer { border-top: 1px solid var(--line); padding: 24px 0; }
 @media (min-width: 768px) {
   body { padding-bottom: 0; }
   .dock { display: none; }
-  .topbar { position: fixed; inset: 0 0 auto; border-bottom: 1px solid var(--line); }
-  .topbar.glass { background: var(--glass-solid); }
+  .topbar { position: fixed; inset: 0 0 auto; border-bottom: 1px solid var(--line2); }
+  .topbar.glass { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .topbar-links a { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
   .topbar-in { min-height: var(--topbar-h); }
   .topbar-links, .topbar-wa, .topbar-search { display: flex; }
   .topbar-search { align-items: center; gap: 8px; min-height: 40px; min-width: 200px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line2); background: rgba(255,255,255,.06); color: #d5d8de; font-size: 14px; }
@@ -309,12 +353,15 @@ footer { border-top: 1px solid var(--line); padding: 24px 0; }
   .topbar-wa svg { width: 18px; height: 18px; }
   .logo { font-size: 1.35rem; }
   main { padding-top: var(--topbar-h); }
-  .toolbar { top: var(--topbar-h); flex-wrap: nowrap; }
-  .filters-toggle { display: none; }
-  .filters { display: flex; flex: 1; flex-basis: auto; flex-wrap: nowrap; gap: 8px; padding: 0; order: 1; align-items: flex-end; }
+  .toolbar { flex-wrap: nowrap; padding: 8px; background: var(--bg2); border: 1px solid var(--line2); border-radius: 16px; }
+  .filters-toggle, .view-toggle { display: none; }
+  .filters { display: flex; flex: 1; flex-basis: auto; flex-wrap: nowrap; gap: 8px; padding: 0; background: none; border: 0; align-items: flex-end; }
+  .sheet-body, .sheet-foot { display: contents; }
+  .sheet-foot { margin: 0; }
   .filters .f-grp { flex: 1; }
-  .f-clear { grid-column: auto; padding: 0 10px; white-space: nowrap; }
-  .tool-sort { flex: 0 0 170px; order: 2; }
+  .filters .f-sort { flex: 0 0 170px; }
+  .f-clear { padding: 0 10px; white-space: nowrap; }
+
   .hero { padding: 28px 0 8px; }
   .fin-perks { display: flex; }
   .fin-wrap { grid-template-columns: 1fr 1.05fr; gap: 56px; align-items: center; }
@@ -364,7 +411,7 @@ footer { border-top: 1px solid var(--line); padding: 24px 0; }
   .car-side .calc { margin-top: 18px; }
 }
 
-/* ── Computador largo: mais carros por linha, conteúdo com largura máxima ── */
+/* ── Cartões: ampliação suave da foto (a largura máxima é do .wrap: 1320 px, 4 carros por linha) ── */
 .card-img img { transition: transform .45s ease; }
 @media (hover: hover) {
   .card:hover .card-img img { transform: scale(1.05); }
@@ -380,10 +427,6 @@ footer { border-top: 1px solid var(--line); padding: 24px 0; }
   .car-side .fin-result { margin-top: 14px; padding: 14px; }
   .car-side .fin-total { font-size: 1.9rem; margin-bottom: 10px; }
   .car-side .fin-lines { gap: 4px; padding-top: 10px; }
-}
-@media (min-width: 1700px) {
-  .wrap { max-width: 1760px; }
-  .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 .search:focus-within { outline: 3px solid #fff; outline-offset: 2px; }
 
@@ -412,4 +455,77 @@ footer { border-top: 1px solid var(--line); padding: 24px 0; }
   .hero .search { flex: 1 1 360px; max-width: 640px; }
   .hero .chips { flex: 0 0 100%; margin: 8px 0 0; padding: 4px 0; flex-wrap: wrap; overflow: visible; }
   .hero { padding: 20px 0 4px; }
+}
+
+/* ── Computador: a barra de cima em vidro, de ponta a ponta; o conteúdo fica nos 1320 px do .wrap ── */
+@media (min-width: 768px) {
+  .js .filters::before { display: none; }
+}
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  @media (min-width: 768px) {
+    .topbar.glass {
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: var(--glass-filter);
+      backdrop-filter: var(--glass-filter);
+      border-bottom-color: rgba(255,255,255,.28);
+      box-shadow: 0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(255,255,255,.1);
+    }
+  }
+}
+
+/* ── Telemóvel: os filtros são uma folha de vidro que sobe de baixo (só com JavaScript) ── */
+@media (max-width: 767px) {
+  .js .filters {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 210;
+    display: flex; flex-direction: column; flex-basis: auto;
+    max-height: 88vh; max-height: 88dvh;
+    padding: 0 0 env(safe-area-inset-bottom);
+    background: var(--glass-solid); border: 0; border-radius: 30px 30px 0 0;
+    box-shadow: 0 -14px 44px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.38), inset 0 0 22px rgba(255,255,255,.05);
+    overscroll-behavior: contain;
+    transform: translateY(105%); visibility: hidden;
+    transition: transform .34s cubic-bezier(.2,.8,.2,1), visibility 0s .34s;
+  }
+  .js .filters.open { transform: none; visibility: visible; transition: transform .34s cubic-bezier(.2,.8,.2,1), visibility 0s; }
+  .js .filters.dragging { transition: none; }
+  .js .sheet-head { display: block; padding: 10px 18px 0; touch-action: none; }
+  .sheet-grip { display: block; width: 46px; height: 5px; margin: 0 auto 4px; border-radius: 3px; background: rgba(255,255,255,.65); }
+  .sheet-title-row { display: flex; align-items: center; justify-content: space-between; }
+  .sheet-title { font-size: 1.2rem; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+  .sheet-x { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.28); color: #fff; }
+  .sheet-x svg { width: 20px; height: 20px; }
+  .js .sheet-body { display: flex; flex-direction: column; gap: 20px; flex: 1; min-height: 0; padding: 8px 18px 16px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .js .filters .f-search { display: flex; }
+  .js .f-grp { gap: 8px; }
+  .js .f-grp label { font-size: 13.5px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+  .js .dd { display: none; }
+  .js .caps { display: flex; }
+  .js .sheet-foot { display: flex; gap: 12px; margin: 0; padding: 12px 18px 16px; border-top: 1px solid rgba(255,255,255,.18); }
+  .js .sheet-apply { display: inline-flex; flex: 1; min-height: 54px; border-radius: 100px; font-size: 16.5px; }
+  .js .f-clear { min-height: 54px; padding: 0 22px; border-radius: 100px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.1); text-decoration: none; text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+  .js .sheet-backdrop { display: block; position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.45); opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+  .js .sheet-backdrop.open { opacity: 1; visibility: visible; transition: opacity .3s; }
+  html.sheet-open, html.sheet-open body { overflow: hidden; }
+}
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  @media (max-width: 767px) {
+    .js .filters { background: var(--glass-bg); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); }
+  }
+}
+
+/* «Reduzir transparência»: tudo sólido (por último, para ganhar a tudo o que está acima) */
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .tag-glass { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-transparency: reduce) and (min-width: 768px) {
+  .topbar.glass { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-transparency: reduce) and (max-width: 767px) {
+  .js .filters { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* Tablet: sem espaço para a pesquisa na barra de cima (a da página está à vista) */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .topbar-search { display: none; }
+  .topbar-links { gap: 20px; }
 }
