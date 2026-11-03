@@ -1,9 +1,11 @@
 ---
+import { whatsappLink } from '../data/cars.js';
+
 const services = [
-  { t: 'Compra e venda', x: 'Automóveis usados e seminovos.', d: 'M5 16l1.5-5a2 2 0 011.9-1.4h7.2a2 2 0 011.9 1.4L19 16 M3 16h18v3a1 1 0 01-1 1h-1.5a1 1 0 01-1-1v-1h-11v1a1 1 0 01-1 1H4a1 1 0 01-1-1z' },
-  { t: 'Importação automóvel', d: 'M3 12h18 M14 5l7 7-7 7' },
-  { t: 'Registo automóvel', d: 'M6 2h9l5 5v15H6z M14 2v6h6 M9 13h7 M9 17h7' },
-  { t: 'Matrículas', x: 'Fazemos matrículas.', d: 'M4 7h16a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V9a2 2 0 012-2z M6 12h12' },
+  { t: 'Compra e venda', msg: 'Olá, gostava de saber mais sobre a compra e venda de automóveis.', x: 'Automóveis usados e seminovos.', d: 'M5 16l1.5-5a2 2 0 011.9-1.4h7.2a2 2 0 011.9 1.4L19 16 M3 16h18v3a1 1 0 01-1 1h-1.5a1 1 0 01-1-1v-1h-11v1a1 1 0 01-1 1H4a1 1 0 01-1-1z' },
+  { t: 'Importação automóvel', msg: 'Olá, gostava de saber mais sobre a importação automóvel.', d: 'M3 12h18 M14 5l7 7-7 7' },
+  { t: 'Registo automóvel', msg: 'Olá, gostava de saber mais sobre o registo automóvel.', d: 'M6 2h9l5 5v15H6z M14 2v6h6 M9 13h7 M9 17h7' },
+  { t: 'Matrículas', msg: 'Olá, gostava de saber mais sobre matrículas.', x: 'Fazemos matrículas.', d: 'M4 7h16a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V9a2 2 0 012-2z M6 12h12' },
 ];
 ---
 <section id="servicos" aria-labelledby="serv-h">
@@ -20,6 +22,7 @@ const services = [
           </div>
           <h3 class="serv-title">{s.t}</h3>
           {s.x && <p class="serv-text">{s.x}</p>}
+          <a class="serv-wa" href={whatsappLink(s.msg)} target="_blank" rel="noopener" aria-label={`Falar no WhatsApp sobre ${s.t.toLowerCase()}`}>Falar no WhatsApp</a>
         </div>
       ))}
     </div>

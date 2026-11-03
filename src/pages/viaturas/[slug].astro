@@ -15,7 +15,10 @@ const { car } = Astro.props;
 const pageUrl = new URL(`/viaturas/${car.slug}/`, Astro.site).href;
 const photos = car.photos ?? [car.imgLarge ?? car.img];
 const price = fmtPrice(car.price);
-const whatsappText = `Olá, tenho interesse no ${car.name} (${price}): ${pageUrl}`;
+// "Mercedes de 2021, 45 000 km": sem ano ou km, o pedaço some e não ficam vírgulas soltas.
+const yearPart = car.year ? ` de ${car.year}` : '';
+const kmPart = car.km > 0 ? `, ${fmt(car.km)} km` : '';
+const whatsappText = `Olá, tenho interesse no ${car.name}${yearPart}${kmPart} (${price}): ${pageUrl}`;
 const interestHref = whatsappLink(whatsappText);
 const similar = similarCars(car);
 
