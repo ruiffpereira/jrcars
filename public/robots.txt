@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.jrcars.pt/sitemap-index.xml
+Sitemap: https://jrcars.rufvision.com/sitemap-index.xml

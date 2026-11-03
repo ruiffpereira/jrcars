@@ -83,7 +83,7 @@ export const company = {
   name: 'JRcars',
   legalName: 'JRcars — Comércio de Automóveis',
   description: 'Stand de automóveis usados certificados em Lisboa e Porto. Viaturas nacionais com histórico comprovado, garantia mínima de 18 meses e financiamento à medida.',
-  url: 'https://www.jrcars.pt',
+  url: 'https://jrcars.rufvision.com',
   phone: '+351912345678',
   // WhatsApp do stand, só dígitos com indicativo (formato do wa.me). NÚMERO DE EXEMPLO:
   // o do dono troca-se aqui, e só aqui (DEC-117).
