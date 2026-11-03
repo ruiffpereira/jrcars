@@ -22,7 +22,7 @@ const services = [
           </div>
           <h3 class="serv-title">{s.t}</h3>
           {s.x && <p class="serv-text">{s.x}</p>}
-          <a class="serv-wa" href={whatsappLink(s.msg)} target="_blank" rel="noopener" aria-label={`Falar no WhatsApp sobre ${s.t.toLowerCase()}`}>Falar no WhatsApp</a>
+          <a class="serv-wa" href={whatsappLink(s.msg)} target="_blank" rel="noopener" aria-label={`Falar no WhatsApp sobre ${s.t.toLowerCase()} (abre noutro separador)`}>Falar no WhatsApp</a>
         </div>
       ))}
     </div>

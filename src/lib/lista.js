@@ -22,6 +22,7 @@ function makeList(select) {
   button.id = select.id + 'Btn';
   button.setAttribute('aria-haspopup', 'listbox');
   button.setAttribute('aria-expanded', 'false');
+  button.setAttribute('aria-controls', select.id + 'List');
   const buttonText = document.createElement('span');
   button.append(buttonText);
   const list = document.createElement('ul');

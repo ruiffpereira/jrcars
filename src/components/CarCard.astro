@@ -13,9 +13,12 @@ export interface Props {
 const { car, eager = false, filterable = false, hidden = false } = Astro.props;
 const searchText = [car.name, car.brand, car.fuel, car.year, car.body].filter(Boolean).join(' ');
 const details = [car.year, car.fuel].filter(Boolean).join(' · ');
+// Nome do cartão: o carro primeiro, depois o resto (a ordem visual põe o preço à frente).
+const cardLabel = [car.name, details, car.km > 0 ? `${fmt(car.km)} km` : null, fmtPrice(car.price), car.semi ? 'Seminovo' : 'Usado'].filter(Boolean).join(', ');
 ---
 <a
   class="card"
+  aria-label={cardLabel}
   href={`/viaturas/${car.slug}/`}
   hidden={hidden}
   data-brand={filterable ? car.brand : undefined}

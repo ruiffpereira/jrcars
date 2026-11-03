@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
+import Dock from '../../components/Dock.astro';
 import CarCard from '../../components/CarCard.astro';
 import Simulador from '../../components/Simulador.astro';
 import { cars, company, fmt, fmtPrice, similarCars, whatsappLink } from '../../data/cars.js';
@@ -67,7 +68,7 @@ const breadcrumbLd = {
 ---
 <Layout title={title} description={description} image={photos[0]} extraLd={[carLd, breadcrumbLd]} skipTo="conteudo">
   <Nav whatsappText={whatsappText} />
-  <main id="conteudo" class="car-page">
+  <main id="conteudo" class="car-page" tabindex="-1">
     <div class="wrap">
       <a class="back" href="/#catalogo">← Todos os carros</a>
 
@@ -79,7 +80,7 @@ const breadcrumbLd = {
                 src={photo}
                 width="1080"
                 height="810"
-                alt={i === 0 ? `${car.name} usado à venda` : `${car.name}, foto ${i + 1}`}
+                alt={`${car.name}, foto ${i + 1} de ${photos.length}`}
                 loading={i === 0 ? 'eager' : 'lazy'}
                 fetchpriority={i === 0 ? 'high' : undefined}
                 decoding="async"
@@ -89,7 +90,7 @@ const breadcrumbLd = {
           <span class={car.semi ? 'tag tag-red tag-glass' : 'tag tag-glass'}>{car.semi ? 'Seminovo' : 'Usado'}</span>
           {photos.length > 1 && (
             <>
-              <span class="gallery-count tag-glass" id="galleryCount" aria-hidden="true">1 / {photos.length}</span>
+              <span class="gallery-count tag-glass" id="galleryCount" role="status" aria-atomic="true">Foto 1 de {photos.length}</span>
               <button class="gallery-nav prev" id="galleryPrev" type="button" aria-label="Foto anterior">‹</button>
               <button class="gallery-nav next" id="galleryNext" type="button" aria-label="Foto seguinte">›</button>
             </>
@@ -101,7 +102,7 @@ const breadcrumbLd = {
             <h1 class="car-title">{car.name}</h1>
             <p class="car-price">{price}</p>
             <p class="car-sub">{[car.year, car.km > 0 ? `${fmt(car.km)} km` : null, car.fuel].filter(Boolean).join(" · ")}</p>
-            <a class="btn-main btn-wide" href={interestHref} target="_blank" rel="noopener">Tenho interesse</a>
+            <a class="btn-main btn-wide" href={interestHref} target="_blank" rel="noopener">Tenho interesse<span class="sr-only"> (abre o WhatsApp noutro separador)</span></a>
             <p class="car-hint">Abre o WhatsApp com a mensagem já escrita.</p>
           </div>
           {company.financing && <Simulador price={car.price} />}
@@ -125,6 +126,7 @@ const breadcrumbLd = {
     </div>
   </main>
   <Footer />
+  <Dock whatsappText={whatsappText} />
 </Layout>
 
 <script>
@@ -142,7 +144,7 @@ const breadcrumbLd = {
   const photoCount = gallery ? gallery.children.length : 0;
   const currentPhoto = () => Math.round(gallery.scrollLeft / gallery.clientWidth);
   gallery?.addEventListener('scroll', () => {
-    if (counter) counter.textContent = currentPhoto() + 1 + ' / ' + photoCount;
+    if (counter) counter.textContent = 'Foto ' + (currentPhoto() + 1) + ' de ' + photoCount;
   }, { passive: true });
   const go = (step) => gallery.scrollTo({ left: (currentPhoto() + step) * gallery.clientWidth, behavior: 'smooth' });
   document.getElementById('galleryPrev')?.addEventListener('click', () => go(-1));

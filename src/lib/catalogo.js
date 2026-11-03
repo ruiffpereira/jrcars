@@ -76,8 +76,25 @@ export function startCatalog() {
     });
   }
 
+  // Anúncio para leitores de ecrã: um só, depois de uma pausa (não a cada letra escrita).
+  const statusLine = byId('status');
+  let statusTimer = 0;
+  let firstRender = true;
+  function announce(n) {
+    if (firstRender) {
+      firstRender = false;
+      return;
+    }
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(() => {
+      if (n === 0) statusLine.textContent = 'Nenhum carro corresponde à sua pesquisa.';
+      else statusLine.textContent = n + (n === 1 ? ' carro encontrado' : ' carros encontrados');
+    }, 500);
+  }
+
   function showNumbers(found) {
     const n = found.length;
+    announce(n);
     byId('count').textContent = n + (n === 1 ? ' carro' : ' carros');
     byId('empty').hidden = n > 0;
     byId('more').hidden = n <= state.shown;
@@ -142,7 +159,6 @@ export function startCatalog() {
   });
   byId('fClear').addEventListener('click', clearFilters);
   byId('emptyClear').addEventListener('click', clearFilters);
-  byId('filters').addEventListener('submit', (e) => e.preventDefault());
 
   byId('moreBtn').addEventListener('click', () => {
     state.shown += pageSize;
@@ -182,7 +198,27 @@ export function startCatalog() {
     if (e.key === 'Tab') keepFocusInside(e);
   }
 
-  function openSheet(focusSearch) {
+  // Tudo o que está fora da folha fica inerte (leitores de ecrã e Tab ignoram-no); o fundo
+  // que fecha ao tocar e o aviso de «N carros» ficam de fora (data-keep).
+  let madeInert = [];
+  function setBackgroundInert(on) {
+    if (!on) {
+      madeInert.forEach((el) => { el.inert = false; });
+      madeInert = [];
+      return;
+    }
+    let node = sheet;
+    while (node !== document.body) {
+      [...node.parentElement.children].forEach((sibling) => {
+        if (sibling === node || sibling.hasAttribute('data-keep') || sibling.tagName === 'SCRIPT') return;
+        sibling.inert = true;
+        madeInert.push(sibling);
+      });
+      node = node.parentElement;
+    }
+  }
+
+  function openSheet() {
     if (sheetIsOpen()) return;
     opener = document.activeElement;
     sheet.classList.add('open');
@@ -190,9 +226,13 @@ export function startCatalog() {
     document.documentElement.classList.add('sheet-open');
     sheet.setAttribute('role', 'dialog');
     sheet.setAttribute('aria-modal', 'true');
+    sheet.setAttribute('aria-labelledby', 'sheetTitle');
     toggle.setAttribute('aria-expanded', 'true');
     document.addEventListener('keydown', onSheetKey);
-    (focusSearch ? byId('qSheet') : byId('sheetClose')).focus({ preventScroll: true });
+    setBackgroundInert(true);
+    // o foco vai para a folha e não para o campo: o teclado do telemóvel só abre quando se toca nele
+    sheet.tabIndex = -1;
+    sheet.focus({ preventScroll: true });
     document.dispatchEvent(new CustomEvent('sheet', { detail: { open: true } }));
   }
 
@@ -202,8 +242,10 @@ export function startCatalog() {
     sheet.style.transform = '';
     backdrop.classList.remove('open');
     document.documentElement.classList.remove('sheet-open');
-    sheet.removeAttribute('role');
+    sheet.setAttribute('role', 'group');
     sheet.removeAttribute('aria-modal');
+    sheet.removeAttribute('aria-labelledby');
+    setBackgroundInert(false);
     toggle.setAttribute('aria-expanded', 'false');
     document.removeEventListener('keydown', onSheetKey);
     document.dispatchEvent(new CustomEvent('sheet', { detail: { open: false } }));
@@ -214,7 +256,7 @@ export function startCatalog() {
     back.focus({ preventScroll: true });
   }
 
-  toggle.addEventListener('click', () => (sheetIsOpen() ? closeSheet() : openSheet(false)));
+  toggle.addEventListener('click', () => (sheetIsOpen() ? closeSheet() : openSheet()));
   byId('sheetClose').addEventListener('click', () => closeSheet());
   backdrop.addEventListener('click', () => closeSheet());
   byId('sheetApply').addEventListener('click', () => {
@@ -274,7 +316,7 @@ export function startCatalog() {
   // pesquisa do topo da página.
   function goSearch() {
     if (phone.matches) {
-      openSheet(true);
+      openSheet();
       return;
     }
     window.scrollTo({ top: 0 });
