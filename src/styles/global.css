@@ -400,11 +400,16 @@ footer { border-top: 1px solid var(--line); padding: 24px 0; }
 .contact-line .l { font-size: 12px; font-weight: 600; color: var(--muted2); min-width: 64px; }
 .contact-line a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
 
-/* Computador: título, pesquisa e atalhos numa só faixa, de ponta a ponta */
+/* Telemóvel: os atalhos deslizam; o esbatido à direita mostra que há mais */
+@media (max-width: 639px) {
+  .chips { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+}
+
+/* Computador: título e pesquisa numa linha; atalhos inteiros na linha de baixo */
 @media (min-width: 1100px) {
-  .hero .wrap { display: flex; align-items: center; gap: 28px; }
+  .hero .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 0 28px; }
   .hero h1 { font-size: 1.6rem; margin: 0; white-space: nowrap; }
-  .hero .search { flex: 0 0 360px; max-width: none; }
-  .hero .chips { flex: 1; margin: 0; padding: 4px 0; flex-wrap: nowrap; overflow-x: auto; }
+  .hero .search { flex: 1 1 360px; max-width: 640px; }
+  .hero .chips { flex: 0 0 100%; margin: 8px 0 0; padding: 4px 0; flex-wrap: wrap; overflow: visible; }
   .hero { padding: 20px 0 4px; }
 }
