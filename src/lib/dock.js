@@ -1,7 +1,7 @@
-// Lente da barra de baixo: uma cápsula clara que desliza para o item activo.
+// Bolha da barra de baixo: uma cápsula de vidro que se move como um líquido para o item activo.
 // Activo = o que se toca/foca; em repouso, a secção que se está a ver (ou «Procurar»
 // enquanto a folha de filtros está aberta). O movimento é do CSS (e desliga-se com
-// «reduzir movimento»).
+// «reduzir movimento»); aqui só se diz onde está, para que lado vai e se está premida.
 const SECTIONS = [['catalogo', 0], ['contacto', 3]];
 const SEARCH_ITEM = 1;
 
@@ -14,15 +14,33 @@ export function startDock() {
   let pinned = -1; // item tocado/clicado: manda até a acção terminar
   let hovered = -1; // item com rato por cima ou foco de teclado
   let pinTimer = 0;
+  let lastItem = -1;
+  let animating = false;
+  let pressItem = -1; // item onde o dedo/rato começou a premir
+  let pressStartX = 0;
+  let dragged = false;
 
-  // O único sítio que decide onde está a lente.
+  // O único sítio que decide onde está a bolha.
   function update() {
     let item = sectionItem;
     if (sheetOpen) item = SEARCH_ITEM;
     if (hovered >= 0) item = hovered;
     if (pinned >= 0) item = pinned;
     dock.classList.toggle('has-lens', item >= 0);
-    if (item >= 0) dock.style.setProperty('--lens-i', String(item));
+    links.forEach((link, i) => link.classList.toggle('on', i === item));
+    if (item < 0) return;
+    // a bolha estica-se para o lado para onde vai (o CSS dá tempos diferentes às duas bordas)
+    if (lastItem >= 0 && item !== lastItem) dock.dataset.dir = item > lastItem ? 'right' : 'left';
+    lastItem = item;
+    dock.style.setProperty('--lens-i', String(item));
+    startAnimating();
+  }
+
+  // A primeira posição não desliza desde o canto: a animação liga-se só depois.
+  function startAnimating() {
+    if (animating) return;
+    animating = true;
+    setTimeout(() => dock.classList.add('lens-anim'), 60);
   }
 
   function unpin() {
@@ -59,8 +77,12 @@ export function startDock() {
       hovered = -1;
       update();
     });
-    link.addEventListener('pointerdown', () => {
+    link.addEventListener('pointerdown', (e) => {
       pinned = item;
+      pressItem = item;
+      pressStartX = e.clientX;
+      dragged = false;
+      dock.classList.add('pressing');
       update();
     });
     link.addEventListener('pointercancel', unpin);
@@ -69,6 +91,49 @@ export function startDock() {
       // sem secção (Procurar, WhatsApp): liberta o evento 'sheet' ou o regresso à página
     });
   });
+
+  // Deslizar o dedo pela barra: a bolha segue o dedo e, ao soltar, abre o item onde ficou.
+  // Um toque simples (sem mexer 10 px) não passa por aqui.
+  function itemAt(x) {
+    const box = dock.getBoundingClientRect();
+    const slot = (box.width - 12) / links.length;
+    const index = Math.floor((x - box.left - 6) / slot);
+    return Math.max(0, Math.min(links.length - 1, index));
+  }
+
+  function endPress() {
+    pressItem = -1;
+    dragged = false;
+    dock.classList.remove('pressing');
+  }
+
+  document.addEventListener('pointermove', (e) => {
+    if (pressItem < 0) return;
+    if (!dragged && Math.abs(e.clientX - pressStartX) < 10) return;
+    const box = dock.getBoundingClientRect();
+    const foraDaBarra = e.clientY < box.top - 40 || e.clientY > box.bottom + 40;
+    if (foraDaBarra) {
+      endPress();
+      unpin();
+      return;
+    }
+    dragged = true;
+    const item = itemAt(e.clientX);
+    if (item === pinned) return;
+    pinned = item;
+    update();
+  });
+
+  document.addEventListener('pointerup', () => {
+    if (pressItem < 0) return;
+    const started = pressItem;
+    const wasDragged = dragged;
+    endPress();
+    // o toque normal já abre o item sozinho (click); só a deslizar é que o abrimos aqui
+    if (wasDragged && pinned !== started) links[pinned].click();
+  });
+
+  document.addEventListener('pointercancel', endPress);
 
   window.addEventListener('scroll', () => {
     if (pinned >= 0 && pinTimer) unpinWhenScrollStops(200);
