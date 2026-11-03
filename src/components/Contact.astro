@@ -1,44 +1,44 @@
 ---
 import { company, hours, whatsappLink } from '../data/cars.js';
 const display = (p) => p.replace('+351', '').replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3').trim();
+const local = company.locations[0];
+const moradaCompleta = `${local.street}, ${local.postal} ${local.city}`;
+const linkMapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(moradaCompleta)}`;
 ---
 <section id="contacto" aria-labelledby="contacto-h">
-  <div class="wrap contact-wrap">
+  <div class="wrap">
     <div class="rv">
-      <p class="eyebrow">Onde Estamos</p>
       <h2 id="contacto-h" style="font-size:clamp(1.8rem,3vw,2.5rem)">Visite-nos ou fale connosco</h2>
-      <address class="locations" style="font-style:normal">
-        {company.locations.map((l) => (
-          <div class="loc">
-            <p class="loc-name">JRCARS <span>{l.city}</span></p>
-            <p class="loc-addr">{l.street} · {l.postal} {l.city}</p>
-            <div class="loc-meta">
-              <div>
-                <p class="l">TELEFONE</p>
-                {l.phones.map((p) => <a href={`tel:${p}`} style="display:block">{display(p)}</a>)}
-              </div>
-              <div>
-                <p class="l">HORÁRIO</p>
-                <dl class="hours">
-                  {hours.map((h) => (
-                    <div><dt>{h.days}</dt><dd>{h.time}</dd></div>
-                  ))}
-                </dl>
-              </div>
-            </div>
-          </div>
-        ))}
-      </address>
+      <p class="contact-intro">A JRCARS é um stand de automóveis usados e seminovos em Ponte de Lima.</p>
+      <p class="about-motto">{company.motto.join(' · ')}</p>
     </div>
-    <div class="rv d1 contact-box">
-      <a class="btn-main btn-wide" href={whatsappLink('Olá, tenho uma questão sobre os vossos carros.')} target="_blank" rel="noopener">Falar no WhatsApp</a>
-      <a class="insta-link" href={company.instagram} target="_blank" rel="noopener" aria-label="JRCARS no Instagram (abre noutro separador)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.500" cy="6.500" r="1" fill="currentColor" stroke="none"/></svg>
-        @jrcars_stand
-      </a>
-      {company.email && (
-        <p class="contact-line"><span class="l">EMAIL</span> <a href={`mailto:${company.email}`}>{company.email}</a></p>
-      )}
+    <div class="rv d1 contact-cols">
+      <address class="contact-col" style="font-style:normal">
+        <p class="l">MORADA</p>
+        <p>{local.street}</p>
+        <p>{local.postal} {local.city}</p>
+        <a class="map-link" href={linkMapa} target="_blank" rel="noopener" aria-label="Como chegar (abre noutro separador)">Como chegar</a>
+      </address>
+      <div class="contact-col">
+        <p class="l">CONTACTOS</p>
+        {local.phones.map((p) => <a href={`tel:${p}`} class="contact-a">{display(p)}</a>)}
+        <a class="insta-link" href={company.instagram} target="_blank" rel="noopener" aria-label="JRCARS no Instagram (abre noutro separador)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.500" cy="6.500" r="1" fill="currentColor" stroke="none"/></svg>
+          @jrcars_stand
+        </a>
+        {company.email && <a class="contact-a" href={`mailto:${company.email}`}>{company.email}</a>}
+      </div>
+      <div class="contact-col">
+        <p class="l">HORÁRIO</p>
+        <dl class="hours">
+          {hours.map((h) => (
+            <div><dt>{h.days}</dt><dd>{h.time}</dd></div>
+          ))}
+        </dl>
+      </div>
+    </div>
+    <div class="rv d2">
+      <a class="btn-main" href={whatsappLink('Olá, tenho uma questão sobre os vossos carros.')} target="_blank" rel="noopener">Falar no WhatsApp</a>
     </div>
   </div>
 </section>

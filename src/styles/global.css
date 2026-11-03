@@ -275,28 +275,20 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: none; b
 .serv { display: flex; flex-direction: column; align-items: flex-start; }
 .serv-wa { margin-top: auto; padding-top: 6px; display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; font-weight: 600; color: var(--red-text); text-decoration: underline; text-underline-offset: 3px; }
 
-/* sobre */
-#sobre { background: var(--bg2); }
-.about-wrap { display: grid; grid-template-columns: 1fr; gap: 28px; align-items: center; }
-.about-text p { font-size: 15px; color: var(--muted); margin-bottom: 14px; }
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 24px; }
-.stat-n { font-family: var(--disp); font-size: 1.7rem; font-weight: 800; line-height: 1; margin-bottom: 6px; }
-.stat-n span { color: var(--red-text); }
-.stat-l { font-size: 13px; color: var(--muted); }
-.about-img { display: none; border-radius: 16px; overflow: hidden; aspect-ratio: 4/3; }
-.about-img img { height: 100%; }
-
-/* contacto */
+/* contacto (inclui o antigo «sobre») */
 #contacto { background: var(--bg); }
-.contact-wrap { display: grid; grid-template-columns: 1fr; gap: 28px; }
-.locations { display: flex; flex-direction: column; gap: 12px; margin-top: 22px; }
-.loc { background: var(--bg2); border-radius: var(--r); padding: 18px; }
-.loc-name { font-family: var(--disp); font-size: 1.2rem; font-weight: 700; margin-bottom: 4px; }
-.loc-name span { color: var(--red-text); }
-.loc-addr { font-size: 14px; color: var(--muted); margin-bottom: 12px; }
-.loc-meta { display: flex; gap: 28px; flex-wrap: wrap; font-size: 14px; }
-.loc-meta .l { font-size: 12px; font-weight: 600; color: var(--muted2); margin-bottom: 3px; }
-.loc-meta a { display: inline-block; min-height: 24px; }
+.contact-intro { font-size: 15px; color: var(--muted); margin: 14px 0 8px; max-width: 72ch; }
+.contact-cols { display: grid; grid-template-columns: 1fr; gap: 28px; margin: 28px 0; font-size: 15px; }
+.contact-col .l { font-size: 12px; font-weight: 600; color: var(--muted2); margin-bottom: 6px; }
+.contact-col p:not(.l) { color: var(--muted); }
+.contact-a, .map-link { display: flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
+.contact-a { width: fit-content; }
+.map-link { width: fit-content; color: var(--red-text); font-weight: 600; }
+#contacto .btn-main { width: 100%; justify-content: center; text-align: center; }
+@media (min-width: 640px) {
+  .contact-cols { grid-template-columns: 1.2fr 0.8fr 1.7fr; max-width: 980px; column-gap: clamp(24px, 4vw, 64px); }
+  #contacto .btn-main { width: auto; }
+}
 
 /* rodapé */
 footer { background: var(--bg2); padding: 24px 0; }
@@ -395,8 +387,6 @@ footer { background: var(--bg2); padding: 24px 0; }
   .hero { padding: 28px 0 8px; }
   .fin-perks { display: flex; }
   .fin-wrap { grid-template-columns: 1fr 1.05fr; gap: 56px; align-items: center; }
-  .about-wrap, .contact-wrap { grid-template-columns: 1fr 1fr; gap: 56px; }
-  .about-img { display: block; }
   .calc { padding: 28px; }
   section { padding: 72px 0; scroll-margin-top: calc(var(--topbar-h) + 12px); }
   .catalog { padding: 16px 0 56px; scroll-margin-top: calc(var(--topbar-h) + 12px); }
@@ -467,11 +457,6 @@ footer { background: var(--bg2); padding: 24px 0; }
   .car-similar { grid-column: 1; grid-row: 3; }
 }
 
-/* Contacto: botão do WhatsApp, telefone e email */
-.contact-box { display: flex; flex-direction: column; gap: 14px; align-self: start; max-width: 460px; }
-.contact-line { display: flex; gap: 14px; align-items: baseline; font-size: 16px; }
-.contact-line .l { font-size: 12px; font-weight: 600; color: var(--muted2); min-width: 64px; }
-.contact-line a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Telemóvel: os atalhos deslizam; o esbatido à direita mostra que há mais */
 @media (max-width: 639px) {
@@ -561,6 +546,5 @@ footer { background: var(--bg2); padding: 24px 0; }
 .insta-link svg, .foot-insta svg { width: 22px; height: 22px; }
 .foot-insta { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: var(--muted); }
 .foot-insta:hover { color: var(--text); }
-.about-solo { grid-template-columns: 1fr; }
 .about-motto { font-family: var(--disp); font-weight: 700; color: var(--red-text) !important; }
 @media (max-width: 639px) { .foot-insta { margin-left: -11px; } }
