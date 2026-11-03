@@ -82,16 +82,15 @@ export function similarCars(car, howMany = 4) {
 export const company = {
   name: 'JRcars',
   legalName: 'JRcars — Comércio de Automóveis',
-  description: 'Stand de automóveis usados certificados em Lisboa e Porto. Viaturas nacionais com histórico comprovado, garantia mínima de 18 meses e financiamento à medida.',
+  description: 'Stand de automóveis usados certificados em Ponte de Lima. Viaturas nacionais com histórico comprovado, garantia mínima de 18 meses e financiamento à medida.',
   url: 'https://jrcars.rufvision.com',
-  phone: '+351912345678',
-  // WhatsApp do stand, só dígitos com indicativo (formato do wa.me). NÚMERO DE EXEMPLO:
-  // o do dono troca-se aqui, e só aqui (DEC-117).
-  whatsapp: '351912345678',
-  email: 'info@jrcars.pt',
+  phone: '+351935871661',
+  // WhatsApp do stand, só dígitos com indicativo (formato do wa.me); troca-se aqui, e só aqui (DEC-117).
+  whatsapp: '351935871661',
+  // Vazio = não se mostra (nem no JSON-LD): o dono ainda não confirmou o email nem o horário.
+  email: '',
   locations: [
-    { city: 'Lisboa', street: 'Av. da Liberdade, 1250', postal: '1250-001', phone: '+351912345678', hours: 'Seg–Dom · 09h–20h' },
-    { city: 'Porto',  street: 'Av. da Boavista, 4100',  postal: '4100-001', phone: '+351913456789', hours: 'Seg–Dom · 09h–20h' },
+    { city: 'Ponte de Lima', street: 'Rua do Senhor de Pias, N.º 1414', postal: '4990-351', phone: '+351935871661', hours: '' },
   ],
 };
 

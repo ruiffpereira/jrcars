@@ -11,7 +11,7 @@ export interface Props {
 }
 
 const {
-  title = 'JRcars — Automóveis Usados Certificados em Lisboa e Porto',
+  title = 'JRcars — Automóveis Usados Certificados em Ponte de Lima',
   description = company.description,
   image = 'https://images.unsplash.com/photo-1617531653332-bd46c24f2068?w=1200&q=85',
   extraLd,
@@ -32,23 +32,17 @@ const dealerLd = {
   description: company.description,
   url: company.url,
   telephone: company.phone,
-  email: company.email,
+  ...(company.email ? { email: company.email } : {}),
   image,
   priceRange: '€€€',
   areaServed: 'PT',
-  location: company.locations.map((l) => ({
-    '@type': 'AutomotiveBusiness',
-    name: `${company.name} ${l.city}`,
-    telephone: l.phone,
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: l.street,
-      addressLocality: l.city,
-      postalCode: l.postal,
-      addressCountry: 'PT',
-    },
-    openingHours: 'Mo-Su 09:00-20:00',
-  })),
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: company.locations[0].street,
+    addressLocality: company.locations[0].city,
+    postalCode: company.locations[0].postal,
+    addressCountry: 'PT',
+  },
 };
 
 const inventoryLd = {
@@ -88,7 +82,7 @@ const inventoryLd = {
 <meta name="robots" content="index, follow, max-image-preview:large" />
 <meta name="theme-color" content="#14161a" />
 <meta name="author" content={company.name} />
-<meta name="keywords" content="carros usados, automóveis usados, stand de carros, financiamento automóvel, retoma, Lisboa, Porto, viaturas certificadas, JRcars" />
+<meta name="keywords" content="carros usados, automóveis usados, stand de carros, financiamento automóvel, retoma, Ponte de Lima, viaturas certificadas, JRcars" />
 
 <!-- Open Graph -->
 <meta property="og:type" content="website" />

@@ -11,16 +11,18 @@ const display = (p) => p.replace('+351', '').replace(/(\d{3})(\d{3})(\d{3})/, '$
         {company.locations.map((l) => (
           <div class="loc">
             <p class="loc-name">JRcars <span>{l.city}</span></p>
-            <p class="loc-addr">{l.street} · {l.city}</p>
+            <p class="loc-addr">{l.street} · {l.postal} {l.city}</p>
             <div class="loc-meta">
               <div>
                 <p class="l">TELEFONE</p>
                 <a href={`tel:${l.phone}`}>{display(l.phone)}</a>
               </div>
-              <div>
-                <p class="l">HORÁRIO</p>
-                {l.hours}
-              </div>
+              {l.hours && (
+                <div>
+                  <p class="l">HORÁRIO</p>
+                  {l.hours}
+                </div>
+              )}
             </div>
           </div>
         ))}
@@ -28,8 +30,9 @@ const display = (p) => p.replace('+351', '').replace(/(\d{3})(\d{3})(\d{3})/, '$
     </div>
     <div class="rv d1 contact-box">
       <a class="btn-main btn-wide" href={whatsappLink('Olá, tenho uma questão sobre os vossos carros.')} target="_blank" rel="noopener">Falar no WhatsApp</a>
-      <p class="contact-line"><span class="l">TELEFONE</span> <a href={`tel:${company.phone}`}>{display(company.phone)}</a></p>
-      <p class="contact-line"><span class="l">EMAIL</span> <a href={`mailto:${company.email}`}>{company.email}</a></p>
+      {company.email && (
+        <p class="contact-line"><span class="l">EMAIL</span> <a href={`mailto:${company.email}`}>{company.email}</a></p>
+      )}
     </div>
   </div>
 </section>
