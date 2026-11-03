@@ -39,6 +39,10 @@ h1, h2, h3 { font-family: var(--disp); font-weight: 700; letter-spacing: -.02em;
 /* anel branco com contorno escuro: vê-se sobre o fundo, sobre o vermelho e sobre fotos */
 :focus-visible { outline: 3px solid #fff; outline-offset: 2px; border-radius: 6px; box-shadow: 0 0 0 5px rgba(0,0,0,.55); }
 
+/* sem contorno ao tocar ou clicar; o anel acima fica para o teclado */
+:focus:not(:focus-visible) { outline: none; }
+a, button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+
 .wrap { max-width: 1320px; margin: 0 auto; padding: 0 16px; }
 
 /* ── Vidro líquido ──

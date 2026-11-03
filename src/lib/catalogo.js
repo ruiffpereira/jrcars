@@ -182,7 +182,7 @@ export function startCatalog() {
     if (e.key === 'Tab') keepFocusInside(e);
   }
 
-  function openSheet(focusSearch) {
+  function openSheet() {
     if (sheetIsOpen()) return;
     opener = document.activeElement;
     sheet.classList.add('open');
@@ -192,7 +192,8 @@ export function startCatalog() {
     sheet.setAttribute('aria-modal', 'true');
     toggle.setAttribute('aria-expanded', 'true');
     document.addEventListener('keydown', onSheetKey);
-    (focusSearch ? byId('qSheet') : byId('sheetClose')).focus({ preventScroll: true });
+    // nunca no campo de pesquisa: o teclado só aparece quando a pessoa tocar nele
+    byId('sheetClose').focus({ preventScroll: true });
     document.dispatchEvent(new CustomEvent('sheet', { detail: { open: true } }));
   }
 
@@ -214,7 +215,7 @@ export function startCatalog() {
     back.focus({ preventScroll: true });
   }
 
-  toggle.addEventListener('click', () => (sheetIsOpen() ? closeSheet() : openSheet(false)));
+  toggle.addEventListener('click', () => (sheetIsOpen() ? closeSheet() : openSheet()));
   byId('sheetClose').addEventListener('click', () => closeSheet());
   backdrop.addEventListener('click', () => closeSheet());
   byId('sheetApply').addEventListener('click', () => {
@@ -270,11 +271,11 @@ export function startCatalog() {
     byId('catalogo').scrollIntoView();
   });
 
-  // «Procurar»: no telemóvel abre a folha com o cursor na pesquisa; no computador foca a
+  // «Procurar»: no telemóvel abre a folha (sem teclado); no computador foca a
   // pesquisa do topo da página.
   function goSearch() {
     if (phone.matches) {
-      openSheet(true);
+      openSheet();
       return;
     }
     window.scrollTo({ top: 0 });
