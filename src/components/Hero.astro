@@ -28,7 +28,7 @@ const topBrands = brands
   .slice(0, 2);
 topBrands.forEach((b) => shortcuts.push({ filter: 'brand', value: b.brand, label: b.brand }));
 ---
-<div class="hero">
+<header class="hero">
   <div class="wrap">
     <h1>A sua <b>próxima viatura</b> está aqui!</h1>
     <form class="search" id="pesquisa" role="search" aria-label="Pesquisar carros">
@@ -45,4 +45,4 @@ topBrands.forEach((b) => shortcuts.push({ filter: 'brand', value: b.brand, label
       </div>
     )}
   </div>
-</div>
+</header>

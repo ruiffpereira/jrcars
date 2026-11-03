@@ -4,12 +4,9 @@ import CarCard from './CarCard.astro';
 
 const PAGE_SIZE = 24;
 ---
-<section id="catalogo" class="catalog" aria-labelledby="catalogo-h" tabindex="-1">
+<section id="catalogo" class="catalog" aria-labelledby="catalogo-h">
   <div class="wrap">
-    <h2 id="catalogo-h" class="cat-title">Carros <span class="cat-count" id="count" aria-hidden="true">{cars.length} {cars.length === 1 ? 'carro' : 'carros'}</span></h2>
-
-    <!-- Anunciado por leitores de ecrã ao filtrar (o número do título é só visual). -->
-    <p class="sr-only" id="status" role="status" data-keep></p>
+    <h2 id="catalogo-h" class="cat-title">Carros <span class="cat-count" id="count" aria-live="polite">{cars.length} {cars.length === 1 ? 'carro' : 'carros'}</span></h2>
 
     <div class="toolbar">
       <button class="tool-btn filters-toggle" id="filtersToggle" type="button" aria-expanded="false" aria-controls="filters">
@@ -22,11 +19,11 @@ const PAGE_SIZE = 24;
       </button>
 
       <!-- Computador: filtros numa linha. Telemóvel (com JavaScript): vira a folha de vidro. -->
-      <div class="filters" id="filters" role="group" aria-label="Filtrar carros">
+      <form class="filters" id="filters" aria-label="Filtrar carros">
         <div class="sheet-head">
           <span class="sheet-grip" id="sheetGrip" aria-hidden="true"></span>
           <div class="sheet-title-row">
-            <h3 class="sheet-title" id="sheetTitle">Filtros</h3>
+            <h3 class="sheet-title">Filtros</h3>
             <button class="sheet-x" id="sheetClose" type="button" aria-label="Fechar filtros">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
             </button>
@@ -89,9 +86,9 @@ const PAGE_SIZE = 24;
           <button class="f-clear" id="fClear" type="button">Limpar</button>
           <button class="btn-main sheet-apply" id="sheetApply" type="button">Ver carros</button>
         </div>
-      </div>
+      </form>
     </div>
-    <div class="sheet-backdrop" id="sheetBackdrop" data-keep></div>
+    <div class="sheet-backdrop" id="sheetBackdrop"></div>
 
     <div class="grid" id="grid" data-page-size={PAGE_SIZE}>
       {cars.map((c, i) => <CarCard car={c} filterable eager={i < 4} hidden={i >= PAGE_SIZE} />)}
