@@ -6,6 +6,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "gate": "astro build",
+    "gate:completo": "node scripts/gate-completo.mjs",
+    "no-ar": "node scripts/no-ar.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },
