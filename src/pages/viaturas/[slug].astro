@@ -89,6 +89,9 @@ const breadcrumbLd = {
             ))}
           </div>
           <span class={car.semi ? 'tag tag-red tag-glass' : 'tag tag-glass'}>{car.semi ? 'Seminovo' : 'Usado'}</span>
+          <button class="gallery-zoom" id="galleryZoom" type="button" aria-label="Ampliar foto">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M10.5 8v5M8 10.5h5"/></svg>
+          </button>
           {photos.length > 1 && (
             <>
               <span class="gallery-count tag-glass" id="galleryCount" aria-hidden="true">1 / {photos.length}</span>
@@ -134,11 +137,13 @@ const breadcrumbLd = {
   import { hideDockWhenTyping } from '../../lib/teclado.js';
   import { startDock } from '../../lib/dock.js';
   import { startTom } from '../../lib/tom.js';
+  import { startFotos } from '../../lib/fotos.js';
 
   startSimulator();
   hideDockWhenTyping();
   startDock();
   startTom();
+  startFotos();
 
   /* galeria: deslizar com o dedo (scroll-snap); contador e setas */
   const gallery = document.getElementById('gallery');

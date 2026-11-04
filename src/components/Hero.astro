@@ -28,9 +28,9 @@ const topBrands = brands
   .slice(0, 2);
 topBrands.forEach((b) => shortcuts.push({ filter: 'brand', value: b.brand, label: b.brand }));
 ---
-<header class="hero">
+<div class="hero">
   <div class="wrap">
-    <h1>A sua <b>próxima viatura</b> está aqui!</h1>
+    <h1>A sua <b>próxima viatura</b> <span>está aqui!</span></h1>
     <form class="search" id="pesquisa" role="search" aria-label="Pesquisar carros">
       <label class="sr-only" for="q">Pesquisar por marca ou modelo</label>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300"/></svg>
@@ -45,4 +45,4 @@ topBrands.forEach((b) => shortcuts.push({ filter: 'brand', value: b.brand, label
       </div>
     )}
   </div>
-</header>
+</div>

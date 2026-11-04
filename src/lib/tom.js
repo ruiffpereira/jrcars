@@ -27,7 +27,7 @@ const VOLTAR_A_MEDIR_MS = FUNDO_NOVO_DURA_MS + 20;
 // O tempo da troca (--troca-de-tom, global.css): a seguinte só começa depois, para a barra nunca voltar para trás a meio.
 const TROCA_DE_TOM_MS = 450;
 const COMPUTADOR = '(min-width: 768px)';
-const O_PROPRIO_VIDRO = '#dock, #nav, .dd-list, .tag-glass, .skip-link';
+const O_PROPRIO_VIDRO = '#dock, .dd-list, .tag-glass, .skip-link';
 
 const amostras = new WeakMap();
 const tonsEmEspera = new WeakMap();
@@ -224,14 +224,6 @@ function aplicarTom(barra, cores) {
   barra.dataset.tom = novo;
 }
 
-function medir(vidro, colunas, linhas) {
-  if (!vidroLigado()) {
-    vidro.removeAttribute('data-tom');
-    return;
-  }
-  aplicarTom(vidro, coresDebaixoDe(vidro.getBoundingClientRect(), colunas, linhas));
-}
-
 // Onde o item activo pode levar a cor do site, vendo o pior ponto: 'cor' (ícone e texto), 'icone' (só o ícone) ou 'texto' (nenhum).
 function escolherActivo(cores, tom) {
   const luzDoActivo = tom === 'claro' ? LUZ_DO_ACTIVO_SOBRE_CLARO : LUZ_DO_ACTIVO_SOBRE_ESCURO;
@@ -260,11 +252,6 @@ function medirBarraDeBaixo(dock) {
 
 function medirVidro() {
   // As etiquetas, as listas abertas e a folha de filtros têm sempre texto branco: nada a medir.
-  if (matchMedia(COMPUTADOR).matches) {
-    const topo = document.getElementById('nav');
-    if (topo) medir(topo, 12, 2);
-    return;
-  }
   const dock = document.getElementById('dock');
   if (dock) medirBarraDeBaixo(dock);
 }
@@ -293,6 +280,8 @@ export function startTom() {
   }
 
   function pedirMedida() {
+    // No computador a barra de baixo não se vê: não se mede nada. Ao estreitar a janela, o resize volta a pedir.
+    if (matchMedia(COMPUTADOR).matches) return;
     if (pedido) return;
     pedido = true;
     requestAnimationFrame(medirSeForTempo);
