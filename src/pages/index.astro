@@ -28,11 +28,13 @@ import { company } from '../data/cars.js';
   import { startSimulator } from '../lib/simulador.js';
   import { hideDockWhenTyping } from '../lib/teclado.js';
   import { startDock } from '../lib/dock.js';
+  import { startTom } from '../lib/tom.js';
 
   startCatalog();
   startSimulator();
   hideDockWhenTyping();
   startDock();
+  startTom();
 
   /* revelar ao passar (só as secções de baixo) */
   const ro = new IntersectionObserver((es) => es.forEach((e) => {

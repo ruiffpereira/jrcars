@@ -77,6 +77,8 @@ const breadcrumbLd = {
             {photos.map((photo, i) => (
               <img
                 src={photo}
+                crossorigin="anonymous"
+                onerror="this.removeAttribute('crossorigin')"
                 width="1080"
                 height="810"
                 alt={i === 0 ? `${car.name} usado à venda` : `${car.name}, foto ${i + 1}`}
@@ -131,10 +133,12 @@ const breadcrumbLd = {
   import { startSimulator } from '../../lib/simulador.js';
   import { hideDockWhenTyping } from '../../lib/teclado.js';
   import { startDock } from '../../lib/dock.js';
+  import { startTom } from '../../lib/tom.js';
 
   startSimulator();
   hideDockWhenTyping();
   startDock();
+  startTom();
 
   /* galeria: deslizar com o dedo (scroll-snap); contador e setas */
   const gallery = document.getElementById('gallery');

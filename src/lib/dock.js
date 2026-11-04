@@ -96,8 +96,8 @@ export function startDock() {
   // Um toque simples (sem mexer 10 px) não passa por aqui.
   function itemAt(x) {
     const box = dock.getBoundingClientRect();
-    const slot = (box.width - 12) / links.length;
-    const index = Math.floor((x - box.left - 6) / slot);
+    const slot = (box.width - 8) / links.length;
+    const index = Math.floor((x - box.left - 4) / slot);
     return Math.max(0, Math.min(links.length - 1, index));
   }
 

@@ -29,6 +29,8 @@ const details = [car.year, car.fuel].filter(Boolean).join(' · ');
   <span class="card-img">
     <img
       src={car.img}
+      crossorigin="anonymous"
+      onerror="this.removeAttribute('crossorigin')"
       width="700"
       height="525"
       alt=""
