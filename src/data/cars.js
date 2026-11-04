@@ -87,7 +87,7 @@ export const company = {
   instagram: 'https://www.instagram.com/jrcars_stand/',
   // Um só interruptor do financiamento (secção, simuladores, menu, palavras-chave).
   // Desligado: o dono não confirmou condições nem TAEG. Para ligar de novo: true.
-  financing: false,
+  financing: true,
   url: 'https://jrcars.rufvision.com',
   phone: '+351964023733',
   // WhatsApp do stand, só dígitos com indicativo (formato do wa.me); troca-se aqui, e só aqui (DEC-117).
