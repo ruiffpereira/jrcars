@@ -1,17 +1,17 @@
-// O texto da barra adapta-se ao que está por trás, como no iOS: escuro sobre fundo claro, branco sobre fundo escuro.
-// Mede-se a cor real debaixo da barra (elementsFromPoint + cor de fundo; nas fotos, uma amostra de 16x16 da própria foto).
-// Se o fundo varia, fica branco com o escurecimento mínimo (--brilho, só por backdrop-filter). Nunca há tinta de cor.
+// O vidro é sempre igual (DEC-119); só o texto e os ícones mudam: escuros ou brancos, os que derem melhor contraste com o que está por trás.
+// Mede-se a cor real debaixo do vidro (elementsFromPoint + cor de fundo; nas fotos, uma amostra de 16x16 da própria foto).
 // Sem vidro (preferência do sistema, navegador sem suporte, telemóvel fraco) não se mede nada: fundo sólido e texto branco.
 
-// Daqui para cima o texto escuro passa AA (4,5:1 dá 0,19; a amostra é uma média e por trás do texto pode haver pontos mais escuros).
-const ESCURO_DESDE = 0.28;
-// Véu de 5% + bolha de 9% clareiam o fundo; até aqui o texto branco ainda dá 4,5:1 no ponto mais claro.
-const BRANCO_ATE = 0.08;
+// A luminância do texto escuro (#08090b, global.css).
+const LUZ_DO_TEXTO_ESCURO = 0.0027;
+// O véu de 5% e a bolha de 9% (global.css) clareiam o que está por trás do texto.
+const VEU = 0.05;
+const VEU_E_BOLHA = 1 - 0.95 * 0.91;
 const ESPERA_ENTRE_MEDIDAS_MS = 90;
 const REMEDIR_DEPOIS_DE_PARAR_MS = 800;
 const LADO_DA_AMOSTRA = 16;
 const COMPUTADOR = '(min-width: 768px)';
-const O_PROPRIO_VIDRO = '#dock, #nav, .skip-link';
+const O_PROPRIO_VIDRO = '#dock, #nav, .dd-list, .tag-glass, .skip-link';
 
 const amostras = new WeakMap();
 
@@ -95,6 +95,13 @@ function corPorTras(x, y) {
     falta *= 1 - cor.a;
     if (falta < 0.03) break;
   }
+  // Numa página curta nem o body chega à barra: por baixo de tudo está o fundo da página, não o preto (o texto ficava branco sobre branco).
+  const fundoDaPagina = corDoFundo(document.body);
+  if (fundoDaPagina) {
+    final.r += fundoDaPagina.r * falta;
+    final.g += fundoDaPagina.g * falta;
+    final.b += fundoDaPagina.b * falta;
+  }
   return final;
 }
 
@@ -110,52 +117,39 @@ function coresDebaixoDe(caixa, colunas, linhas) {
   return cores;
 }
 
-// O multiplicador mínimo para o texto branco passar sobre esta cor (o backdrop-filter brightness multiplica os canais).
-function brilhoParaBranco(cor) {
-  for (let brilho = 1; brilho > 0.3; brilho -= 0.03) {
-    const escurecida = { r: cor.r * brilho, g: cor.g * brilho, b: cor.b * brilho };
-    if (luminancia(escurecida) <= BRANCO_ATE) return Number(brilho.toFixed(2));
-  }
-  return 0.3;
+function comBranco(cor, quanto) {
+  return { r: cor.r + (255 - cor.r) * quanto, g: cor.g + (255 - cor.g) * quanto, b: cor.b + (255 - cor.b) * quanto };
 }
 
-function aplicar(vidro, tom, brilho) {
-  if (vidro.dataset.tom !== tom) vidro.dataset.tom = tom;
-  const texto = String(brilho);
-  if (vidro.style.getPropertyValue('--brilho') !== texto) vidro.style.setProperty('--brilho', texto);
+function contraste(luzA, luzB) {
+  return (Math.max(luzA, luzB) + 0.05) / (Math.min(luzA, luzB) + 0.05);
 }
 
-function decidir(vidro, cores) {
-  let maisClara = cores[0];
-  let maisEscura = 1;
-  let desconhecida = false;
+// Escolhe a cor do texto com melhor contraste no pior ponto. Sem saber o que está por trás fica branco: o site é escuro.
+function escolherTom(cores) {
+  let piorComBranco = Infinity;
+  let piorComEscuro = Infinity;
   for (const cor of cores) {
-    const luz = luminancia(cor);
-    if (luz > luminancia(maisClara)) maisClara = cor;
-    if (luz < maisEscura) maisEscura = luz;
-    if (cor.desconhecida) desconhecida = true;
+    if (cor.desconhecida) return 'escuro';
+    piorComBranco = Math.min(piorComBranco, contraste(1, luminancia(comBranco(cor, VEU_E_BOLHA))));
+    piorComEscuro = Math.min(piorComEscuro, contraste(LUZ_DO_TEXTO_ESCURO, luminancia(comBranco(cor, VEU))));
   }
-  if (!desconhecida && maisEscura >= ESCURO_DESDE) {
-    aplicar(vidro, 'claro', 1);
-    return;
-  }
-  if (!desconhecida && luminancia(maisClara) <= BRANCO_ATE) {
-    aplicar(vidro, 'escuro', 1);
-    return;
-  }
-  aplicar(vidro, 'misto', brilhoParaBranco(maisClara));
+  if (piorComEscuro > piorComBranco) return 'claro';
+  return 'escuro';
 }
 
 function medir(vidro, colunas, linhas) {
   if (!vidroLigado()) {
     vidro.removeAttribute('data-tom');
-    vidro.style.removeProperty('--brilho');
     return;
   }
-  decidir(vidro, coresDebaixoDe(vidro.getBoundingClientRect(), colunas, linhas));
+  const tom = escolherTom(coresDebaixoDe(vidro.getBoundingClientRect(), colunas, linhas));
+  if (vidro.dataset.tom !== tom) vidro.dataset.tom = tom;
 }
 
-function medirBarra() {
+function medirVidro() {
+  // etiquetas sobre a foto e listas abertas (a folha de filtros fica sempre com texto branco: tem o véu escuro por trás)
+  document.querySelectorAll('.tag-glass:not(.tag-red), .dd-list:not([hidden])').forEach((peca) => medir(peca, 3, 3));
   if (matchMedia(COMPUTADOR).matches) {
     const topo = document.getElementById('nav');
     if (topo) medir(topo, 12, 2);
@@ -185,7 +179,7 @@ export function startTom() {
       return;
     }
     ultimaMedida = agora;
-    medirBarra();
+    medirVidro();
   }
 
   function pedirMedida() {
@@ -206,6 +200,7 @@ export function startTom() {
   addEventListener('resize', pedirMedida);
   addEventListener('pageshow', pedirMedida);
   document.addEventListener('click', medirDaquiAPouco); // os filtros mudam os carros que estão por trás
+  document.addEventListener('keydown', pedirMedida); // as listas também abrem com o teclado
   document.addEventListener('load', pedirMedida, true); // as fotos a acabar de carregar
   new ResizeObserver(pedirMedida).observe(document.body);
   medirDaquiAPouco();
