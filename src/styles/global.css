@@ -150,6 +150,8 @@ a, button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 html.teclado .dock { display: none; }
 /* o fim da página nunca fica por baixo da barra */
 body { padding-bottom: calc(var(--dock-h) + 34px + env(safe-area-inset-bottom)); }
+/* o foco por teclado nunca fica tapado pela barra fixa (WCAG 2.4.11) */
+html { scroll-padding-bottom: calc(var(--dock-h) + 34px + env(safe-area-inset-bottom)); }
 
 /* ── Botões ── */
 .btn-main { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 28px; background: var(--red); color: #fff; border: none; border-radius: 12px; font-size: 15.5px; font-weight: 700; transition: background .18s; }
@@ -394,6 +396,7 @@ footer { background: var(--bg2); padding: 24px 0; }
 /* ── A partir de 768: barra fina em cima (vidro); sai a barra de baixo ── */
 @media (min-width: 768px) {
   body { padding-bottom: 0; }
+  html { scroll-padding-bottom: 0; scroll-padding-top: calc(var(--topbar-h) + 12px); }
   .dock { display: none; }
   .topbar { position: fixed; inset: 0 0 auto; color: var(--vidro-texto); border-bottom: 1px solid var(--luz-fim); transition: color .18s; }
   .topbar.glass { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }

@@ -142,7 +142,6 @@ export function startCatalog() {
   });
   byId('fClear').addEventListener('click', clearFilters);
   byId('emptyClear').addEventListener('click', clearFilters);
-  byId('filters').addEventListener('submit', (e) => e.preventDefault());
 
   byId('moreBtn').addEventListener('click', () => {
     state.shown += pageSize;
@@ -203,7 +202,7 @@ export function startCatalog() {
     sheet.style.transform = '';
     backdrop.classList.remove('open');
     document.documentElement.classList.remove('sheet-open');
-    sheet.removeAttribute('role');
+    sheet.setAttribute('role', 'group');
     sheet.removeAttribute('aria-modal');
     toggle.setAttribute('aria-expanded', 'false');
     document.removeEventListener('keydown', onSheetKey);

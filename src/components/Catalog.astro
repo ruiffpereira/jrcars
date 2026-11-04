@@ -19,7 +19,7 @@ const PAGE_SIZE = 24;
       </button>
 
       <!-- Computador: filtros numa linha. Telemóvel (com JavaScript): vira a folha de vidro. -->
-      <form class="filters" id="filters" aria-label="Filtrar carros">
+      <div class="filters" id="filters" role="group" aria-label="Filtrar carros">
         <div class="sheet-head">
           <span class="sheet-grip" id="sheetGrip" aria-hidden="true"></span>
           <div class="sheet-title-row">
@@ -86,7 +86,7 @@ const PAGE_SIZE = 24;
           <button class="f-clear" id="fClear" type="button">Limpar</button>
           <button class="btn-main sheet-apply" id="sheetApply" type="button">Ver carros</button>
         </div>
-      </form>
+      </div>
     </div>
     <div class="sheet-backdrop" id="sheetBackdrop"></div>
 
