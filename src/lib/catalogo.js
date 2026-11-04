@@ -1,7 +1,7 @@
 // Catálogo da página inicial: pesquisa, atalhos, filtros, ordenação, «Ver mais» e a
 // escolha de 1 ou 2 carros por linha. Os cartões já vêm no HTML; aqui só se mostram
 // e escondem (24 de cada vez), por isso funciona bem com centenas de carros.
-import { makeLists } from './lista.js';
+import { makeLists, showChosenCaps } from './lista.js';
 
 const VIEW_KEY = 'jrcars-vista';
 const NO_FILTER = 'all';
@@ -191,6 +191,7 @@ export function startCatalog() {
     sheet.setAttribute('aria-modal', 'true');
     toggle.setAttribute('aria-expanded', 'true');
     document.addEventListener('keydown', onSheetKey);
+    showChosenCaps(sheet);
     // nunca no campo de pesquisa: o teclado só aparece quando a pessoa tocar nele
     byId('sheetClose').focus({ preventScroll: true });
     document.dispatchEvent(new CustomEvent('sheet', { detail: { open: true } }));

@@ -232,6 +232,7 @@ export function startTom() {
   // Em captura para apanhar também a galeria de fotos, que desliza sozinha.
   document.addEventListener('scroll', medirDaquiAPouco, { passive: true, capture: true });
   addEventListener('resize', pedirMedida);
+  window.visualViewport?.addEventListener('resize', pedirMedida); // a barra volta quando o teclado fecha
   addEventListener('pageshow', pedirMedida);
   document.addEventListener('click', medirDaquiAPouco); // os filtros mudam os carros que estão por trás
   document.addEventListener('keydown', pedirMedida); // os filtros também mudam com o teclado

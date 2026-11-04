@@ -2,11 +2,22 @@
 // O <select> real fica no HTML (funciona sem JavaScript, e é daqui que o catálogo lê os
 // valores); aqui escondemo-lo e pomos por cima duas apresentações em sincronia:
 //  - computador: botão + lista (listbox) que abre por baixo, ou por cima se não couber;
-//  - telemóvel (dentro da folha): botões grandes em cápsula (o CSS escolhe qual se vê).
+//  - telemóvel (dentro da folha): cápsulas numa linha que desliza (o CSS escolhe qual se vê).
 let openList = null; // só uma lista aberta de cada vez
 
 function closeOpenList() {
   if (openList) openList.close(false);
+}
+
+// A cápsula escolhida nunca fica fora da linha que desliza: põe-na ao meio.
+function showCap(cap) {
+  const row = cap.parentElement;
+  row.scrollLeft = cap.offsetLeft - row.offsetLeft - (row.clientWidth - cap.offsetWidth) / 2;
+}
+
+// Ao abrir a folha, cada linha mostra o que está escolhido.
+export function showChosenCaps(root) {
+  root.querySelectorAll('.cap[aria-pressed="true"]').forEach(showCap);
 }
 
 function makeList(select) {
@@ -68,6 +79,7 @@ function makeList(select) {
   let active = 0; // opção em destaque na lista aberta
   let typed = '';
   let typedTimer = 0;
+  let lastChosen = select.selectedIndex;
 
   function refresh() {
     const chosen = select.selectedIndex;
@@ -76,6 +88,9 @@ function makeList(select) {
       li.setAttribute('aria-selected', String(i === chosen));
     });
     capButtons.forEach((cap, i) => cap.setAttribute('aria-pressed', String(i === chosen)));
+    // só quando a escolha muda: mexer noutro filtro não mexe nesta linha
+    if (chosen !== lastChosen) showCap(capButtons[chosen]);
+    lastChosen = chosen;
   }
 
   function highlight(i) {
@@ -152,7 +167,13 @@ function makeList(select) {
   items.forEach((li, i) => {
     li.addEventListener('click', () => { choose(i); close(); });
   });
-  capButtons.forEach((cap, i) => cap.addEventListener('click', () => choose(i)));
+  capButtons.forEach((cap, i) => {
+    cap.addEventListener('click', () => choose(i));
+    // a andar com o teclado, a cápsula com o foco nunca fica no esbatido
+    cap.addEventListener('focus', () => {
+      if (cap.matches(':focus-visible')) showCap(cap);
+    });
+  });
 
   refresh();
   return refresh;
