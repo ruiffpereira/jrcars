@@ -82,9 +82,11 @@ a, button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
     -webkit-backdrop-filter: var(--glass-filter);
     backdrop-filter: var(--glass-filter);
   }
+  /* as listas abertas ficam sobre fotos: véu preto, o mínimo que dá AA ao texto branco (medido sobre branco) */
+  .dd-list.glass { background: rgba(0,0,0,.63); }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .glass, .tag-glass { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 /* ── Barra de cima (computador) / logótipo (telemóvel) ── */
@@ -137,6 +139,27 @@ a, button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
   opacity: 0; pointer-events: none;
 }
 .dock.has-lens .dock-lens { opacity: 1; }
+/* Sobre fundo claro, onde branco sobre branco não se vê: contorno fino escuro, bolha em gota branca e sombra mais funda, em cinzentos neutros (DEC-119).
+   O volume de dentro da barra fica no ::before: na própria barra, o desfoque cobria-o. */
+.dock[data-tom="claro"] {
+  --luz-topo: transparent;
+  --luz-fim: transparent;
+  --bolha-fundo: rgba(255,255,255,.2);
+  box-shadow: 0 10px 30px rgba(36,36,36,.2), 0 1px 4px rgba(36,36,36,.2);
+}
+.dock[data-tom="claro"]::before {
+  box-shadow:
+    inset 0 0 16px rgba(255,255,255,.42),
+    inset 0 0 0 .5px rgba(40,40,40,.13),
+    inset 0 -7px 12px -7px rgba(40,40,40,.13);
+}
+.dock[data-tom="claro"] .dock-lens {
+  box-shadow:
+    inset 0 0 9px rgba(255,255,255,.42),
+    inset 0 0 0 .5px rgba(40,40,40,.13),
+    inset 0 -5px 8px -5px rgba(40,40,40,.13),
+    0 2px 10px rgba(0,0,0,.12);
+}
 /* só anima depois de aparecer (a primeira vez não desliza desde o canto) */
 .dock.lens-anim .dock-lens { --ressalto: cubic-bezier(.3,1.4,.5,1); transition: left .46s var(--ressalto) .04s, right .34s var(--ressalto), transform .24s var(--ressalto), opacity .2s; }
 .dock.lens-anim[data-dir="left"] .dock-lens { transition: left .34s var(--ressalto), right .46s var(--ressalto) .04s, transform .24s var(--ressalto), opacity .2s; }
@@ -219,7 +242,7 @@ html:not(.js) .tool-btn { display: none; }
 .dd-btn { width: 100%; min-height: 44px; padding: 0 34px 0 12px; display: flex; align-items: center; text-align: left; background-color: var(--bg3); background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 18px) 19px, calc(100% - 13px) 19px; background-size: 5px 5px; background-repeat: no-repeat; border: 1px solid var(--field-line); border-radius: 12px; color: var(--text); font-size: 15px; font-weight: 500; }
 .dd-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dd-btn:hover, .dd-btn[aria-expanded="true"] { border-color: #fff; }
-.dd-list { position: absolute; z-index: 80; top: calc(100% + 6px); left: 0; min-width: 100%; width: max-content; max-width: 280px; max-height: 280px; overflow-y: auto; padding: 6px; list-style: none; color: var(--vidro-texto); border: 1px solid; border-color: var(--luz-topo) var(--luz-lado) var(--luz-fim); border-radius: 18px; box-shadow: var(--glass-sombra); }
+.dd-list { position: absolute; z-index: 80; top: calc(100% + 6px); left: 0; min-width: 100%; width: max-content; max-width: 280px; max-height: 280px; overflow-y: auto; padding: 6px; list-style: none; color: #fff; border: 1px solid; border-color: var(--luz-topo) var(--luz-lado) var(--luz-fim); border-radius: 18px; box-shadow: var(--glass-sombra); }
 
 .dd-list[hidden] { display: none; }
 .dd.up .dd-list { top: auto; bottom: calc(100% + 6px); }
@@ -341,11 +364,8 @@ footer { background: var(--bg2); padding: 24px 0; }
 .gallery { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; aspect-ratio: 4 / 3; border-radius: 16px; background: var(--bg3); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .gallery::-webkit-scrollbar { display: none; }
 .gallery img { flex: 0 0 100%; width: 100%; height: 100%; scroll-snap-align: center; }
-/* vidro: só 2 ou 3 peças nesta página, por isso o blur aqui é barato */
-.tag-glass { position: absolute; top: 12px; left: 12px; padding: 5px 12px; border-radius: 10px; background: var(--glass-solid); color: #fff; font-size: 13px; font-weight: 600; }
-@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .tag-glass { color: var(--vidro-texto); background: var(--glass-bg); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); border: 1px solid; border-color: var(--luz-topo) var(--luz-lado) var(--luz-fim); box-shadow: var(--glass-sombra); }
-}
+/* etiquetas sobre a foto: fundo sólido como o dos cartões e texto branco, para se lerem em qualquer foto */
+.tag-glass { position: absolute; top: 12px; left: 12px; padding: 5px 12px; border-radius: 10px; background: rgba(20,22,26,.88); color: #fff; font-size: 13px; font-weight: 600; }
 .tag-glass.tag-red { color: #fff; background: rgba(190,16,40,.9); border: 0; box-shadow: none; }
 .gallery-count { left: auto; top: auto; right: 12px; bottom: 12px; }
 .gallery-nav { display: none; }
@@ -540,6 +560,8 @@ footer { background: var(--bg2); padding: 24px 0; }
   .sheet-x svg { width: 20px; height: 20px; }
   .js .sheet-body { display: flex; flex-direction: column; gap: 20px; flex: 1; min-height: 0; padding: 8px 18px 16px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   .js .filters .f-search { display: flex; }
+  /* o contorno do campo tem de dar 3:1 em cima da folha, em qualquer fundo */
+  .js .filters .sheet-search { border-color: #d4d6db; }
   .js .f-grp { gap: 8px; }
   .js .f-grp label { font-size: 13.5px; color: #fff; }
   .js .dd { display: none; }
@@ -566,10 +588,10 @@ footer { background: var(--bg2); padding: 24px 0; }
 html.vidro-solido { --luz-topo: rgba(127,127,127,.2); --luz-lado: rgba(127,127,127,.15); --luz-fim: rgba(127,127,127,.1); }
 @media (prefers-reduced-transparency: reduce) { :root { --luz-topo: rgba(127,127,127,.2); --luz-lado: rgba(127,127,127,.15); --luz-fim: rgba(127,127,127,.1); } }
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) { :root { --luz-topo: rgba(127,127,127,.2); --luz-lado: rgba(127,127,127,.15); --luz-fim: rgba(127,127,127,.1); } }
-html.vidro-solido .dd-list.glass, html.vidro-solido .tag-glass:not(.tag-red) { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.vidro-solido .dd-list.glass { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
 html.vidro-solido .dock::before { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
 @media (prefers-reduced-transparency: reduce) {
-  .glass, .tag-glass { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass, .dd-list.glass { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (prefers-reduced-transparency: reduce) and (min-width: 768px) {
   .topbar.glass { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }

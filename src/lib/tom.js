@@ -11,9 +11,10 @@ const LUZ_DO_ACTIVO_SOBRE_ESCURO = 0.513;
 // O texto pede 4,5:1, com folga porque entre dois pontos medidos pode passar outra zona; o ícone pede 3:1 e o desfoque já suaviza os extremos.
 const CONTRASTE_PARA_TEXTO_COM_COR = 5.5;
 const CONTRASTE_PARA_ICONE_COM_COR = 3;
-// O véu de 5% e a bolha de 9% (global.css) clareiam o que está por trás do texto.
+// O véu de 5% e a bolha (global.css) clareiam o que está por trás do texto: 9% sobre fundo escuro, 20% (a gota) sobre fundo claro.
 const VEU = 0.05;
 const VEU_E_BOLHA = 1 - 0.95 * 0.91;
+const VEU_E_GOTA = 1 - 0.95 * 0.8;
 const ESPERA_ENTRE_MEDIDAS_MS = 90;
 const REMEDIR_DEPOIS_DE_PARAR_MS = 800;
 const LADO_DA_AMOSTRA = 16;
@@ -157,10 +158,11 @@ function medir(vidro, colunas, linhas) {
 // Onde o item activo pode levar a cor do site, vendo o pior ponto: 'cor' (ícone e texto), 'icone' (só o ícone) ou 'texto' (nenhum).
 function escolherActivo(cores, tom) {
   const luzDoActivo = tom === 'claro' ? LUZ_DO_ACTIVO_SOBRE_CLARO : LUZ_DO_ACTIVO_SOBRE_ESCURO;
+  const clareiaBolha = tom === 'claro' ? VEU_E_GOTA : VEU_E_BOLHA;
   let pior = Infinity;
   for (const cor of cores) {
     if (cor.desconhecida) return 'texto';
-    pior = Math.min(pior, contraste(luzDoActivo, luminancia(comBranco(cor, VEU_E_BOLHA))));
+    pior = Math.min(pior, contraste(luzDoActivo, luminancia(comBranco(cor, clareiaBolha))));
   }
   if (pior >= CONTRASTE_PARA_TEXTO_COM_COR) return 'cor';
   if (pior >= CONTRASTE_PARA_ICONE_COM_COR) return 'icone';
@@ -181,8 +183,7 @@ function medirBarraDeBaixo(dock) {
 }
 
 function medirVidro() {
-  // etiquetas sobre a foto e listas abertas (a folha de filtros fica sempre com texto branco: tem o véu escuro por trás)
-  document.querySelectorAll('.tag-glass:not(.tag-red), .dd-list:not([hidden])').forEach((peca) => medir(peca, 3, 3));
+  // As etiquetas, as listas abertas e a folha de filtros têm sempre texto branco: nada a medir.
   if (matchMedia(COMPUTADOR).matches) {
     const topo = document.getElementById('nav');
     if (topo) medir(topo, 12, 2);
@@ -233,7 +234,7 @@ export function startTom() {
   addEventListener('resize', pedirMedida);
   addEventListener('pageshow', pedirMedida);
   document.addEventListener('click', medirDaquiAPouco); // os filtros mudam os carros que estão por trás
-  document.addEventListener('keydown', pedirMedida); // as listas também abrem com o teclado
+  document.addEventListener('keydown', pedirMedida); // os filtros também mudam com o teclado
   document.addEventListener('load', pedirMedida, true); // as fotos a acabar de carregar
   new ResizeObserver(pedirMedida).observe(document.body);
   medirDaquiAPouco();
