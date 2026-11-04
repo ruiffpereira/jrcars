@@ -28,9 +28,10 @@
   --vidro-destaque: var(--red-text);
   --vidro-activo: #ffa5b0;
   --wa-verde: #7df2ab;
-  /* o fio: cinzento, para se ver sobre branco e sobre preto */
-  --luz-topo: rgba(127,127,127,.2);
-  --luz-fim: rgba(127,127,127,.1);
+  /* o fio de luz: sobre branco quase não se vê, e é a sombra que define a barra; cinzento só com o vidro desligado */
+  --luz-topo: rgba(255,255,255,.2);
+  --luz-lado: rgba(255,255,255,.14);
+  --luz-fim: rgba(255,255,255,.08);
   --bolha-fundo: rgba(255,255,255,.09);
   /* contorno só dos campos de pesquisa e filtro: cinzento com 3:1 (AA 1.4.11) */
   --field-line: #727985;
@@ -216,7 +217,7 @@ html:not(.js) .tool-btn { display: none; }
 .dd-btn { width: 100%; min-height: 44px; padding: 0 34px 0 12px; display: flex; align-items: center; text-align: left; background-color: var(--bg3); background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 18px) 19px, calc(100% - 13px) 19px; background-size: 5px 5px; background-repeat: no-repeat; border: 1px solid var(--field-line); border-radius: 12px; color: var(--text); font-size: 15px; font-weight: 500; }
 .dd-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dd-btn:hover, .dd-btn[aria-expanded="true"] { border-color: #fff; }
-.dd-list { position: absolute; z-index: 80; top: calc(100% + 6px); left: 0; min-width: 100%; width: max-content; max-width: 280px; max-height: 280px; overflow-y: auto; padding: 6px; list-style: none; color: var(--vidro-texto); border: 1px solid; border-color: var(--luz-topo) rgba(127,127,127,.15) var(--luz-fim); border-radius: 18px; box-shadow: var(--glass-sombra); }
+.dd-list { position: absolute; z-index: 80; top: calc(100% + 6px); left: 0; min-width: 100%; width: max-content; max-width: 280px; max-height: 280px; overflow-y: auto; padding: 6px; list-style: none; color: var(--vidro-texto); border: 1px solid; border-color: var(--luz-topo) var(--luz-lado) var(--luz-fim); border-radius: 18px; box-shadow: var(--glass-sombra); }
 
 .dd-list[hidden] { display: none; }
 .dd.up .dd-list { top: auto; bottom: calc(100% + 6px); }
@@ -341,7 +342,7 @@ footer { background: var(--bg2); padding: 24px 0; }
 /* vidro: só 2 ou 3 peças nesta página, por isso o blur aqui é barato */
 .tag-glass { position: absolute; top: 12px; left: 12px; padding: 5px 12px; border-radius: 10px; background: var(--glass-solid); color: #fff; font-size: 13px; font-weight: 600; }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .tag-glass { color: var(--vidro-texto); background: var(--glass-bg); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); border: 1px solid; border-color: var(--luz-topo) rgba(127,127,127,.15) var(--luz-fim); box-shadow: var(--glass-sombra); }
+  .tag-glass { color: var(--vidro-texto); background: var(--glass-bg); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); border: 1px solid; border-color: var(--luz-topo) var(--luz-lado) var(--luz-fim); box-shadow: var(--glass-sombra); }
 }
 .tag-glass.tag-red { color: #fff; background: rgba(190,16,40,.9); border: 0; box-shadow: none; }
 .gallery-count { left: auto; top: auto; right: 12px; bottom: 12px; }
@@ -559,6 +560,9 @@ footer { background: var(--bg2); padding: 24px 0; }
 }
 
 /* «Reduzir transparência» ou telemóvel fraco: tudo sólido (por último, para ganhar a tudo o que está acima) */
+html.vidro-solido { --luz-topo: rgba(127,127,127,.2); --luz-lado: rgba(127,127,127,.15); --luz-fim: rgba(127,127,127,.1); }
+@media (prefers-reduced-transparency: reduce) { :root { --luz-topo: rgba(127,127,127,.2); --luz-lado: rgba(127,127,127,.15); --luz-fim: rgba(127,127,127,.1); } }
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) { :root { --luz-topo: rgba(127,127,127,.2); --luz-lado: rgba(127,127,127,.15); --luz-fim: rgba(127,127,127,.1); } }
 html.vidro-solido .dd-list.glass, html.vidro-solido .tag-glass:not(.tag-red) { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
 html.vidro-solido .dock::before { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
 @media (prefers-reduced-transparency: reduce) {
