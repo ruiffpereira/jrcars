@@ -1,4 +1,10 @@
+/* Registadas como cor para o fio passar de um tom ao outro sem salto. Um navegador sem @property muda na hora, sem mais nada. */
+@property --luz-topo { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --luz-fim { syntax: "<color>"; inherits: true; initial-value: transparent; }
+
 :root {
+  /* o tempo da troca de tom, igual em tudo: texto, ícones, fio, sombras e bolha chegam ao mesmo tempo */
+  --troca-de-tom: .45s ease;
   --bg:    #14161a;
   --bg2:   #1b1e24;
   --bg3:   #22262e;
@@ -94,15 +100,15 @@ a, button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 .topbar.glass { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .topbar-in { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
 .logo { font-family: var(--disp); font-size: 1.4rem; font-weight: 800; letter-spacing: -.03em; display: inline-flex; align-items: center; min-height: 44px; }
-.logo span { color: var(--vidro-destaque); }
+.logo span { color: var(--vidro-destaque); transition: color var(--troca-de-tom); }
 .topbar-links, .topbar-wa, .topbar-search { display: none; }
 
 /* ── Barra de baixo (telemóvel) ──
    O vidro da barra vive no ::before (e não na própria barra) para a bolha, que está dentro,
    ver a foto por trás: um backdrop-filter dentro de outro só vê o fundo do pai. */
-.dock { position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); max-width: 420px; margin: 0 auto; z-index: 100; height: var(--dock-h); display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 4px; border-radius: 26px; box-shadow: 0 4px 16px rgba(0,0,0,.16); overflow: clip; touch-action: none; -webkit-user-select: none; user-select: none; }
+.dock { position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); max-width: 420px; margin: 0 auto; z-index: 100; height: var(--dock-h); display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 4px; border-radius: 26px; box-shadow: 0 4px 16px rgba(0,0,0,.16); overflow: clip; touch-action: none; -webkit-user-select: none; user-select: none; transition: box-shadow var(--troca-de-tom), --luz-topo var(--troca-de-tom), --luz-fim var(--troca-de-tom); }
 .dock.glass { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.dock::before { content: ''; position: absolute; z-index: 0; inset: 0; border-radius: inherit; background: var(--glass-solid); pointer-events: none; }
+.dock::before { content: ''; position: absolute; z-index: 0; inset: 0; border-radius: inherit; background: var(--glass-solid); pointer-events: none; transition: box-shadow var(--troca-de-tom); }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   .dock::before { background: var(--glass-bg); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); }
 }
@@ -117,17 +123,20 @@ a, button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-transparency: reduce) {
   .dock::before { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
-.dock a { position: relative; z-index: 2; min-height: 44px; min-width: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 22px; font-size: 12px; font-weight: 600; line-height: 1.15; color: var(--vidro-texto); text-shadow: 0 0 5px var(--vidro-sombra-texto); transition: color .18s; }
+.dock a { position: relative; z-index: 2; min-height: 44px; min-width: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 22px; font-size: 12px; font-weight: 600; line-height: 1.15; color: var(--vidro-texto); text-shadow: 0 0 5px var(--vidro-sombra-texto); transition: color var(--troca-de-tom), text-shadow var(--troca-de-tom); }
 /* a barra corta a bolha (o ressalto não sai dela), por isso o anel de foco vai por dentro */
 .dock a:focus-visible { outline-color: currentColor; outline-offset: -5px; box-shadow: none; }
 .dock svg { width: 20px; height: 20px; }
 .dock a.on { color: var(--vidro-activo); }
 .dock:is([data-activo="icone"], [data-activo="texto"]) a.on { color: var(--vidro-texto); }
-.dock[data-activo="icone"] a.on svg { color: var(--vidro-activo); }
+/* o ícone activo tem sempre cor própria: se a herdasse do item, que já está em transição, a transição dele chegava atrasada */
+.dock a.on svg { color: var(--vidro-activo); }
+.dock[data-activo="texto"] a.on svg { color: var(--vidro-texto); }
 /* o ícone é verde, menos quando o item está activo; o texto segue a cor da barra (o verde não dá 4,5:1 sobre uma foto) */
 .dock .dock-wa:not(.on) svg { color: var(--wa-verde); }
 .dock a.on svg, .dock a.on span:not(.badge-n) { transform: scale(1.06); }
 .dock a svg, .dock a span { transition: transform .3s cubic-bezier(.3,1.4,.5,1); }
+.dock a.on svg, .dock .dock-wa:not(.on) svg { transition: transform .3s cubic-bezier(.3,1.4,.5,1), color var(--troca-de-tom); }
 /* bolha: cápsula de vidro atrás do item activo. As duas bordas (left e right) andam com
    tempos diferentes: a da frente corre primeiro e a de trás segue, e ao chegar fica um ressalto. */
 .dock-lens {
@@ -136,7 +145,7 @@ a, button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
   left: calc(4px + var(--lens-i, 0) * var(--slot));
   right: calc(4px + (3 - var(--lens-i, 0)) * var(--slot));
   border-radius: 22px; background: var(--bolha-fundo);
-  opacity: 0; pointer-events: none;
+  opacity: 0; pointer-events: none; transition: box-shadow var(--troca-de-tom), background-color var(--troca-de-tom);
 }
 .dock.has-lens .dock-lens { opacity: 1; }
 /* Sobre fundo claro, onde branco sobre branco não se vê: contorno fino escuro, bolha em gota branca e sombra mais funda, em cinzentos neutros (DEC-119).
@@ -161,13 +170,14 @@ a, button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
     0 2px 10px rgba(0,0,0,.12);
 }
 /* só anima depois de aparecer (a primeira vez não desliza desde o canto) */
-.dock.lens-anim .dock-lens { --ressalto: cubic-bezier(.3,1.4,.5,1); transition: left .46s var(--ressalto) .04s, right .34s var(--ressalto), transform .24s var(--ressalto), opacity .2s; }
-.dock.lens-anim[data-dir="left"] .dock-lens { transition: left .34s var(--ressalto), right .46s var(--ressalto) .04s, transform .24s var(--ressalto), opacity .2s; }
+.dock.lens-anim .dock-lens { --ressalto: cubic-bezier(.3,1.4,.5,1); transition: left .46s var(--ressalto) .04s, right .34s var(--ressalto), transform .24s var(--ressalto), opacity .2s, box-shadow var(--troca-de-tom), background-color var(--troca-de-tom); }
+.dock.lens-anim[data-dir="left"] .dock-lens { transition: left .34s var(--ressalto), right .46s var(--ressalto) .04s, transform .24s var(--ressalto), opacity .2s, box-shadow var(--troca-de-tom), background-color var(--troca-de-tom); }
 /* dedo em baixo: a gota cresce um pouco */
 .dock.pressing .dock-lens { transform: scale(1.08); }
 @media (prefers-reduced-motion: reduce) {
-  .dock.lens-anim .dock-lens, .dock.lens-anim[data-dir="left"] .dock-lens { transition: none; }
-  .dock a svg, .dock a span { transition: none; }
+  :root { --troca-de-tom: 0s; }
+  .dock, .dock::before, .dock-lens, .dock.lens-anim .dock-lens, .dock.lens-anim[data-dir="left"] .dock-lens { transition: none; }
+  .dock a, .dock a svg, .dock a span, .dock a.on svg, .dock .dock-wa:not(.on) svg { transition: none; }
 }
 .dock-badge { position: absolute; top: 0; left: calc(50% + 4px); }
 html.teclado .dock { display: none; }
@@ -418,15 +428,15 @@ footer { background: var(--bg2); padding: 24px 0; }
   body { padding-bottom: 0; }
   html { scroll-padding-bottom: 0; scroll-padding-top: calc(var(--topbar-h) + 12px); }
   .dock { display: none; }
-  .topbar { position: fixed; inset: 0 0 auto; color: var(--vidro-texto); border-bottom: 1px solid var(--luz-fim); transition: color .18s; }
+  .topbar { position: fixed; inset: 0 0 auto; color: var(--vidro-texto); border-bottom: 1px solid var(--luz-fim); transition: color var(--troca-de-tom); }
   .topbar.glass { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .topbar-in { min-height: var(--topbar-h); }
   .topbar-links, .topbar-wa, .topbar-search { display: flex; }
-  .topbar-search { align-items: center; gap: 8px; min-height: 40px; min-width: 200px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--field-line); background: rgba(255,255,255,.09); color: var(--vidro-texto); font-size: 14px; }
+  .topbar-search { align-items: center; gap: 8px; min-height: 40px; min-width: 200px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--field-line); background: rgba(255,255,255,.09); color: var(--vidro-texto); font-size: 14px; transition: color var(--troca-de-tom); }
   .topbar-search:hover { border-color: currentColor; }
   .topbar-search svg { width: 16px; height: 16px; }
   .topbar-links { gap: 28px; }
-  .topbar-links a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 500; color: var(--vidro-texto); }
+  .topbar-links a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 500; color: var(--vidro-texto); transition: color var(--troca-de-tom); }
   .topbar-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
   .topbar-wa { align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 10px; background: var(--red); color: #fff; font-size: 14px; font-weight: 700; }
   .topbar-wa:hover { background: var(--red2); }

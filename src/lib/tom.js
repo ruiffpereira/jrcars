@@ -1,5 +1,6 @@
 // O vidro é sempre igual (DEC-119); só o texto e os ícones mudam: escuros ou brancos, os que derem melhor contraste com o que está por trás.
 // Mede-se a cor real debaixo do vidro (elementsFromPoint + cor de fundo; nas fotos, uma amostra de 16x16 da própria foto).
+// Uma foto a carregar ou que não abriu não conta: vê-se o que está por baixo. A mudança de tom é rara e espera que o fundo novo dure.
 // O item activo da barra tem a cor do site, se der para ler: no ícone e no texto, só no ícone (o texto pede mais contraste) ou em nenhum.
 // Sem vidro (preferência do sistema, navegador sem suporte, telemóvel fraco) não se mede nada: fundo sólido e texto branco.
 
@@ -18,10 +19,19 @@ const VEU_E_GOTA = 1 - 0.95 * 0.8;
 const ESPERA_ENTRE_MEDIDAS_MS = 90;
 const REMEDIR_DEPOIS_DE_PARAR_MS = 800;
 const LADO_DA_AMOSTRA = 16;
+// Passar de texto branco a escuro (ou o contrário) muda o volume da barra toda: só se muda com um fundo claramente diferente,
+// e só se esse fundo durar um instante (fotos a passar não contam). O contraste é o do texto, porque a barra tem texto.
+const CONTRASTE_DO_TEXTO = 4.5;
+const FUNDO_NOVO_DURA_MS = 300;
+const VOLTAR_A_MEDIR_MS = FUNDO_NOVO_DURA_MS + 20;
+// O tempo da troca (--troca-de-tom, global.css): a seguinte só começa depois, para a barra nunca voltar para trás a meio.
+const TROCA_DE_TOM_MS = 450;
 const COMPUTADOR = '(min-width: 768px)';
 const O_PROPRIO_VIDRO = '#dock, #nav, .dd-list, .tag-glass, .skip-link';
 
 const amostras = new WeakMap();
+const tonsEmEspera = new WeakMap();
+const ultimasTrocas = new WeakMap();
 
 function vidroLigado() {
   if (document.documentElement.classList.contains('vidro-solido')) return false;
@@ -41,7 +51,6 @@ function luminancia(cor) {
 
 function amostraDaImagem(img) {
   if (amostras.has(img)) return amostras.get(img);
-  if (!img.complete || img.naturalWidth === 0) return null;
   const tela = document.createElement('canvas');
   tela.width = LADO_DA_AMOSTRA;
   tela.height = LADO_DA_AMOSTRA;
@@ -57,8 +66,14 @@ function amostraDaImagem(img) {
   return dados;
 }
 
-// A cor da foto no ponto x,y do ecrã; `desconhecida` se não se consegue ler (tem de se assumir o pior).
+// Foto ainda a carregar ou que não abriu: não há píxeis para ver, vê-se o que está por baixo dela.
+function fotoSemPixeis(img) {
+  return !img.complete || img.naturalWidth === 0;
+}
+
+// A cor da foto no ponto x,y do ecrã; `desconhecida` se a foto se vê mas não se consegue ler (tem de se assumir o pior).
 function corDaImagem(img, x, y) {
+  if (fotoSemPixeis(img)) return null;
   const dados = amostraDaImagem(img);
   if (!dados) return { r: 255, g: 255, b: 255, a: 1, desconhecida: true };
   const caixa = img.getBoundingClientRect();
@@ -133,17 +148,80 @@ function contraste(luzA, luzB) {
   return (Math.max(luzA, luzB) + 0.05) / (Math.min(luzA, luzB) + 0.05);
 }
 
+function algumaDesconhecida(cores) {
+  return cores.some((cor) => cor.desconhecida);
+}
+
+function contrasteComBranco(cor) {
+  return contraste(1, luminancia(comBranco(cor, VEU_E_BOLHA)));
+}
+
+function contrasteComEscuro(cor) {
+  return contraste(LUZ_DO_TEXTO_ESCURO, luminancia(comBranco(cor, VEU)));
+}
+
 // Escolhe a cor do texto com melhor contraste no pior ponto. Sem saber o que está por trás fica branco: o site é escuro.
 function escolherTom(cores) {
+  if (algumaDesconhecida(cores)) return 'escuro';
   let piorComBranco = Infinity;
   let piorComEscuro = Infinity;
   for (const cor of cores) {
-    if (cor.desconhecida) return 'escuro';
-    piorComBranco = Math.min(piorComBranco, contraste(1, luminancia(comBranco(cor, VEU_E_BOLHA))));
-    piorComEscuro = Math.min(piorComEscuro, contraste(LUZ_DO_TEXTO_ESCURO, luminancia(comBranco(cor, VEU))));
+    piorComBranco = Math.min(piorComBranco, contrasteComBranco(cor));
+    piorComEscuro = Math.min(piorComEscuro, contrasteComEscuro(cor));
   }
   if (piorComEscuro > piorComBranco) return 'claro';
   return 'escuro';
+}
+
+function pontosQueFalham(cores, contrasteDoTom) {
+  return cores.filter((cor) => contrasteDoTom(cor) < CONTRASTE_DO_TEXTO).length;
+}
+
+// O tom a usar, dado o que a barra já tem. Só se troca se o outro falhar em metade ou menos dos pontos em que o actual falha:
+// num fundo uniforme o actual falha em todos e o outro em nenhum, e troca; numa foto meio clara e meio escura falham os dois, e fica como está.
+// A metade conta: com 3 linhas de pontos, a fronteira entre dois blocos dá 1/3 contra 2/3, e o texto não pode ficar sobre os 2/3 onde não se lê.
+function escolherTomComFolga(cores, tomActual) {
+  if (!tomActual || algumaDesconhecida(cores)) return escolherTom(cores);
+  const falhamBrancos = pontosQueFalham(cores, contrasteComBranco);
+  const falhamEscuros = pontosQueFalham(cores, contrasteComEscuro);
+  // Nenhum dos dois chega lá em nenhum ponto (a faixa estreita de cinzentos): fica o que perde menos.
+  if (falhamBrancos === cores.length && falhamEscuros === cores.length) return escolherTom(cores);
+  if (tomActual === 'escuro') {
+    if (falhamBrancos > 0 && falhamEscuros * 2 <= falhamBrancos) return 'claro';
+    return 'escuro';
+  }
+  if (falhamEscuros > 0 && falhamBrancos * 2 <= falhamEscuros) return 'escuro';
+  return 'claro';
+}
+
+// Muda o tom da barra só se o fundo novo durar. A primeira medida entra logo: ainda não há tom nenhum à vista.
+function aplicarTom(barra, cores) {
+  const actual = barra.dataset.tom;
+  const novo = escolherTomComFolga(cores, actual);
+  if (novo === actual) {
+    tonsEmEspera.delete(barra);
+    return;
+  }
+  if (!actual) {
+    barra.dataset.tom = novo;
+    return;
+  }
+  const agora = performance.now();
+  const emEspera = tonsEmEspera.get(barra);
+  if (emEspera?.tom !== novo) {
+    tonsEmEspera.set(barra, { tom: novo, desde: agora });
+    setTimeout(medirVidro, VOLTAR_A_MEDIR_MS);
+    return;
+  }
+  if (agora - emEspera.desde < FUNDO_NOVO_DURA_MS) return;
+  const ultimaTroca = ultimasTrocas.get(barra);
+  if (ultimaTroca !== undefined && agora - ultimaTroca < TROCA_DE_TOM_MS) {
+    setTimeout(medirVidro, ultimaTroca + TROCA_DE_TOM_MS + 20 - agora);
+    return;
+  }
+  tonsEmEspera.delete(barra);
+  ultimasTrocas.set(barra, agora);
+  barra.dataset.tom = novo;
 }
 
 function medir(vidro, colunas, linhas) {
@@ -151,8 +229,7 @@ function medir(vidro, colunas, linhas) {
     vidro.removeAttribute('data-tom');
     return;
   }
-  const tom = escolherTom(coresDebaixoDe(vidro.getBoundingClientRect(), colunas, linhas));
-  if (vidro.dataset.tom !== tom) vidro.dataset.tom = tom;
+  aplicarTom(vidro, coresDebaixoDe(vidro.getBoundingClientRect(), colunas, linhas));
 }
 
 // Onde o item activo pode levar a cor do site, vendo o pior ponto: 'cor' (ícone e texto), 'icone' (só o ícone) ou 'texto' (nenhum).
@@ -176,9 +253,8 @@ function medirBarraDeBaixo(dock) {
     return;
   }
   const cores = coresDebaixoDe(dock.getBoundingClientRect(), 8, 3);
-  const tom = escolherTom(cores);
-  if (dock.dataset.tom !== tom) dock.dataset.tom = tom;
-  const activo = escolherActivo(cores, tom);
+  aplicarTom(dock, cores);
+  const activo = escolherActivo(cores, dock.dataset.tom ?? 'escuro');
   if (dock.dataset.activo !== activo) dock.dataset.activo = activo;
 }
 
