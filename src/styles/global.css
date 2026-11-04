@@ -26,9 +26,11 @@
   --vidro-texto: #fff;
   --vidro-sombra-texto: rgba(0,0,0,.32);
   --vidro-destaque: var(--red-text);
-  --wa-verde: #5ce590;
-  --luz-topo: rgba(255,255,255,.2);
-  --luz-fim: rgba(255,255,255,.08);
+  --vidro-activo: #ffa5b0;
+  --wa-verde: #7df2ab;
+  /* o fio: cinzento, para se ver sobre branco e sobre preto */
+  --luz-topo: rgba(127,127,127,.2);
+  --luz-fim: rgba(127,127,127,.1);
   --bolha-fundo: rgba(255,255,255,.09);
   /* contorno só dos campos de pesquisa e filtro: cinzento com 3:1 (AA 1.4.11) */
   --field-line: #727985;
@@ -59,14 +61,19 @@ a, button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 /* ── Vidro ──
    Só nas poucas peças grandes (barras, folha de filtros e listas), nunca nos cartões nem
    atrás de texto corrido. O vidro não muda com o fundo: só o texto e os ícones passam a escuros
-   com data-tom="claro" (lib/tom.js). Sem suporte, com «reduzir transparência» ou num telemóvel
+   com data-tom="claro" (lib/tom.js). O item activo da barra tem a cor do site, um tom por fundo. Se não
+   der para ler: data-activo="icone" deixa a cor só no ícone (pede 3:1) e data-activo="texto" tira-a.
+   Atrás da folha de filtros escurece-se a página, nunca o vidro. Sem suporte, com «reduzir transparência» ou num telemóvel
    fraco fica um fundo sólido. */
 [data-tom="claro"] {
   --vidro-texto: #08090b;
   --vidro-sombra-texto: rgba(255,255,255,.45);
   --vidro-destaque: #a50c20;
-  --wa-verde: #033a1a;
+  --vidro-activo: #a50c20;
+  --wa-verde: #085f2e;
 }
+/* em fundos a meio, o verde mais escuro é o único que ainda dá 3:1 */
+.dock[data-tom="claro"][data-activo="texto"] { --wa-verde: #022c13; }
 .glass { background: var(--glass-solid); }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   .glass {
@@ -111,8 +118,11 @@ a, button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 /* a barra corta a bolha (o ressalto não sai dela), por isso o anel de foco vai por dentro */
 .dock a:focus-visible { outline-color: currentColor; outline-offset: -5px; box-shadow: none; }
 .dock svg { width: 20px; height: 20px; }
-/* o ícone é verde; o texto segue a cor da barra (o verde não dá 4,5:1 sobre uma foto) */
-.dock .dock-wa svg { color: var(--wa-verde); }
+.dock a.on { color: var(--vidro-activo); }
+.dock:is([data-activo="icone"], [data-activo="texto"]) a.on { color: var(--vidro-texto); }
+.dock[data-activo="icone"] a.on svg { color: var(--vidro-activo); }
+/* o ícone é verde, menos quando o item está activo; o texto segue a cor da barra (o verde não dá 4,5:1 sobre uma foto) */
+.dock .dock-wa:not(.on) svg { color: var(--wa-verde); }
 .dock a.on svg, .dock a.on span:not(.badge-n) { transform: scale(1.06); }
 .dock a svg, .dock a span { transition: transform .3s cubic-bezier(.3,1.4,.5,1); }
 /* bolha: cápsula de vidro atrás do item activo. As duas bordas (left e right) andam com
@@ -206,7 +216,7 @@ html:not(.js) .tool-btn { display: none; }
 .dd-btn { width: 100%; min-height: 44px; padding: 0 34px 0 12px; display: flex; align-items: center; text-align: left; background-color: var(--bg3); background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 18px) 19px, calc(100% - 13px) 19px; background-size: 5px 5px; background-repeat: no-repeat; border: 1px solid var(--field-line); border-radius: 12px; color: var(--text); font-size: 15px; font-weight: 500; }
 .dd-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dd-btn:hover, .dd-btn[aria-expanded="true"] { border-color: #fff; }
-.dd-list { position: absolute; z-index: 80; top: calc(100% + 6px); left: 0; min-width: 100%; width: max-content; max-width: 280px; max-height: 280px; overflow-y: auto; padding: 6px; list-style: none; color: var(--vidro-texto); border: 1px solid; border-color: rgba(255,255,255,.2) rgba(255,255,255,.14) rgba(255,255,255,.08); border-radius: 18px; box-shadow: var(--glass-sombra); }
+.dd-list { position: absolute; z-index: 80; top: calc(100% + 6px); left: 0; min-width: 100%; width: max-content; max-width: 280px; max-height: 280px; overflow-y: auto; padding: 6px; list-style: none; color: var(--vidro-texto); border: 1px solid; border-color: var(--luz-topo) rgba(127,127,127,.15) var(--luz-fim); border-radius: 18px; box-shadow: var(--glass-sombra); }
 
 .dd-list[hidden] { display: none; }
 .dd.up .dd-list { top: auto; bottom: calc(100% + 6px); }
@@ -331,7 +341,7 @@ footer { background: var(--bg2); padding: 24px 0; }
 /* vidro: só 2 ou 3 peças nesta página, por isso o blur aqui é barato */
 .tag-glass { position: absolute; top: 12px; left: 12px; padding: 5px 12px; border-radius: 10px; background: var(--glass-solid); color: #fff; font-size: 13px; font-weight: 600; }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .tag-glass { color: var(--vidro-texto); background: var(--glass-bg); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); border: 1px solid; border-color: rgba(255,255,255,.2) rgba(255,255,255,.14) rgba(255,255,255,.08); box-shadow: var(--glass-sombra); }
+  .tag-glass { color: var(--vidro-texto); background: var(--glass-bg); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); border: 1px solid; border-color: var(--luz-topo) rgba(127,127,127,.15) var(--luz-fim); box-shadow: var(--glass-sombra); }
 }
 .tag-glass.tag-red { color: #fff; background: rgba(190,16,40,.9); border: 0; box-shadow: none; }
 .gallery-count { left: auto; top: auto; right: 12px; bottom: 12px; }
@@ -384,7 +394,7 @@ footer { background: var(--bg2); padding: 24px 0; }
 @media (min-width: 768px) {
   body { padding-bottom: 0; }
   .dock { display: none; }
-  .topbar { position: fixed; inset: 0 0 auto; color: var(--vidro-texto); border-bottom: 1px solid var(--line); transition: color .18s; }
+  .topbar { position: fixed; inset: 0 0 auto; color: var(--vidro-texto); border-bottom: 1px solid var(--luz-fim); transition: color .18s; }
   .topbar.glass { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .topbar-in { min-height: var(--topbar-h); }
   .topbar-links, .topbar-wa, .topbar-search { display: flex; }
@@ -539,7 +549,10 @@ footer { background: var(--bg2); padding: 24px 0; }
 }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   @media (max-width: 767px) {
-    .js .filters { background: var(--glass-bg); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); border-top: 1px solid rgba(255,255,255,.2); box-shadow: 0 -4px 16px rgba(0,0,0,.16); }
+    .js .filters { background: var(--glass-bg); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); border-top: 1px solid var(--luz-topo); box-shadow: 0 -4px 16px rgba(0,0,0,.16); }
+    /* escurece-se a página, nunca o vidro: o mínimo que dá AA à folha em todos os fundos, medido (foto branca) */
+    .js .sheet-backdrop { background: rgba(0,0,0,.63); }
+    .js .filters .sheet-search::placeholder { color: #fff; opacity: 1; }
     /* dentro do vidro as peças são só um pouco mais claras */
     .js .filters .cap:not([aria-pressed="true"]), .js .filters .sheet-search, .js .filters .sheet-x, .js .filters .f-clear { background: rgba(255,255,255,.09); }
   }
@@ -559,10 +572,12 @@ html.vidro-solido .dock::before { background: var(--glass-solid); -webkit-backdr
 }
 @media (prefers-reduced-transparency: reduce) and (max-width: 767px) {
   .js .filters { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .js .sheet-backdrop { background: rgba(0,0,0,.45); }
   .js .filters .cap:not([aria-pressed="true"]), .js .filters .sheet-search, .js .filters .sheet-x, .js .filters .f-clear { background: var(--bg3); }
 }
 @media (max-width: 767px) {
   html.vidro-solido.js .filters { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html.vidro-solido.js .sheet-backdrop { background: rgba(0,0,0,.45); }
   html.vidro-solido.js .filters .cap:not([aria-pressed="true"]), html.vidro-solido.js .filters .sheet-search, html.vidro-solido.js .filters .sheet-x, html.vidro-solido.js .filters .f-clear { background: var(--bg3); }
 }
 

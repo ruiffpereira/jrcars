@@ -1,9 +1,16 @@
 // O vidro é sempre igual (DEC-119); só o texto e os ícones mudam: escuros ou brancos, os que derem melhor contraste com o que está por trás.
 // Mede-se a cor real debaixo do vidro (elementsFromPoint + cor de fundo; nas fotos, uma amostra de 16x16 da própria foto).
+// O item activo da barra tem a cor do site, se der para ler: no ícone e no texto, só no ícone (o texto pede mais contraste) ou em nenhum.
 // Sem vidro (preferência do sistema, navegador sem suporte, telemóvel fraco) não se mede nada: fundo sólido e texto branco.
 
 // A luminância do texto escuro (#08090b, global.css).
 const LUZ_DO_TEXTO_ESCURO = 0.0027;
+// A luminância dos dois tons do item activo (--vidro-activo, global.css): #a50c20 sobre claro e #ffa5b0 sobre escuro.
+const LUZ_DO_ACTIVO_SOBRE_CLARO = 0.0837;
+const LUZ_DO_ACTIVO_SOBRE_ESCURO = 0.513;
+// O texto pede 4,5:1, com folga porque entre dois pontos medidos pode passar outra zona; o ícone pede 3:1 e o desfoque já suaviza os extremos.
+const CONTRASTE_PARA_TEXTO_COM_COR = 5.5;
+const CONTRASTE_PARA_ICONE_COM_COR = 3;
 // O véu de 5% e a bolha de 9% (global.css) clareiam o que está por trás do texto.
 const VEU = 0.05;
 const VEU_E_BOLHA = 1 - 0.95 * 0.91;
@@ -147,6 +154,32 @@ function medir(vidro, colunas, linhas) {
   if (vidro.dataset.tom !== tom) vidro.dataset.tom = tom;
 }
 
+// Onde o item activo pode levar a cor do site, vendo o pior ponto: 'cor' (ícone e texto), 'icone' (só o ícone) ou 'texto' (nenhum).
+function escolherActivo(cores, tom) {
+  const luzDoActivo = tom === 'claro' ? LUZ_DO_ACTIVO_SOBRE_CLARO : LUZ_DO_ACTIVO_SOBRE_ESCURO;
+  let pior = Infinity;
+  for (const cor of cores) {
+    if (cor.desconhecida) return 'texto';
+    pior = Math.min(pior, contraste(luzDoActivo, luminancia(comBranco(cor, VEU_E_BOLHA))));
+  }
+  if (pior >= CONTRASTE_PARA_TEXTO_COM_COR) return 'cor';
+  if (pior >= CONTRASTE_PARA_ICONE_COM_COR) return 'icone';
+  return 'texto';
+}
+
+function medirBarraDeBaixo(dock) {
+  if (!vidroLigado()) {
+    dock.removeAttribute('data-tom');
+    dock.removeAttribute('data-activo');
+    return;
+  }
+  const cores = coresDebaixoDe(dock.getBoundingClientRect(), 8, 3);
+  const tom = escolherTom(cores);
+  if (dock.dataset.tom !== tom) dock.dataset.tom = tom;
+  const activo = escolherActivo(cores, tom);
+  if (dock.dataset.activo !== activo) dock.dataset.activo = activo;
+}
+
 function medirVidro() {
   // etiquetas sobre a foto e listas abertas (a folha de filtros fica sempre com texto branco: tem o véu escuro por trás)
   document.querySelectorAll('.tag-glass:not(.tag-red), .dd-list:not([hidden])').forEach((peca) => medir(peca, 3, 3));
@@ -156,7 +189,7 @@ function medirVidro() {
     return;
   }
   const dock = document.getElementById('dock');
-  if (dock) medir(dock, 6, 2);
+  if (dock) medirBarraDeBaixo(dock);
 }
 
 // Telemóveis fracos: vidro sólido. Só no Chromium: o Safari do iPhone diz sempre poucos núcleos, seja qual for o telemóvel.
