@@ -6,4 +6,6 @@ export default defineConfig({
   site: 'https://jrcars.rufvision.com',
   integrations: [sitemap()],
   compressHTML: true,
+  // O Astro 5+ mete no HTML os scripts pequenos; assim ficam sempre em ficheiro (CSP sem 'unsafe-inline').
+  vite: { build: { assetsInlineLimit: 0 } },
 });
