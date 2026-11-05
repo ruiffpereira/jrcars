@@ -28,6 +28,8 @@
   --glass-filter: blur(24px);
   --glass-sombra: 0 4px 16px rgba(0,0,0,.16);
   --dock-h: 52px;
+  /* 10 px sem safe-area; 20 px no iPhone com barra de gestos (34 px), sem tocar no indicador */
+  --dock-b: max(10px, calc(env(safe-area-inset-bottom) - 14px));
   --vidro-texto: #fff;
   --vidro-sombra-texto: rgba(0,0,0,.32);
   --vidro-activo: #ffa5b0;
@@ -102,7 +104,7 @@ a, button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 /* ── Barra de baixo (telemóvel) ──
    O vidro da barra vive no ::before (e não na própria barra) para a bolha, que está dentro,
    ver a foto por trás: um backdrop-filter dentro de outro só vê o fundo do pai. */
-.dock { position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); max-width: 420px; margin: 0 auto; z-index: 100; height: var(--dock-h); display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 4px; border-radius: 26px; box-shadow: 0 4px 16px rgba(0,0,0,.16); overflow: clip; touch-action: none; -webkit-user-select: none; user-select: none; transition: box-shadow var(--troca-de-tom), --luz-topo var(--troca-de-tom), --luz-fim var(--troca-de-tom); }
+.dock { position: fixed; left: 12px; right: 12px; bottom: var(--dock-b); max-width: 420px; margin: 0 auto; z-index: 100; height: var(--dock-h); display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 4px; border-radius: 26px; box-shadow: 0 4px 16px rgba(0,0,0,.16); overflow: clip; touch-action: none; -webkit-user-select: none; user-select: none; transition: box-shadow var(--troca-de-tom), --luz-topo var(--troca-de-tom), --luz-fim var(--troca-de-tom); }
 .dock.glass { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .dock::before { content: ''; position: absolute; z-index: 0; inset: 0; border-radius: inherit; background: var(--glass-solid); pointer-events: none; transition: box-shadow var(--troca-de-tom); }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
@@ -178,9 +180,9 @@ a, button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 .dock-badge { position: absolute; top: 0; left: calc(50% + 4px); }
 html.teclado .dock { display: none; }
 /* o fim da página nunca fica por baixo da barra */
-body { padding-bottom: calc(var(--dock-h) + 34px + env(safe-area-inset-bottom)); }
+body { padding-bottom: calc(var(--dock-h) + var(--dock-b) + 24px); }
 /* o foco por teclado nunca fica tapado pela barra fixa (WCAG 2.4.11) */
-html { scroll-padding-bottom: calc(var(--dock-h) + 34px + env(safe-area-inset-bottom)); }
+html { scroll-padding-bottom: calc(var(--dock-h) + var(--dock-b) + 24px); }
 
 /* ── Botões ── */
 .btn-main { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 28px; background: var(--red); color: #fff; border: none; border-radius: 12px; font-size: 15.5px; font-weight: 700; transition: background .18s; }
@@ -550,7 +552,7 @@ html.foto-aberta, html.foto-aberta body { overflow: hidden; }
 /* ── Telemóvel: os filtros são um painel de vidro que sobe de baixo, com o ritmo da barra (só com JavaScript) ── */
 @media (max-width: 767px) {
   .js .filters {
-    position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 210;
+    position: fixed; left: 10px; right: 10px; bottom: var(--dock-b); z-index: 210;
     display: flex; flex-direction: column; flex-basis: auto;
     max-width: 520px; margin: 0 auto;
     max-height: 88vh; max-height: 88dvh;
@@ -558,7 +560,7 @@ html.foto-aberta, html.foto-aberta body { overflow: hidden; }
     background: var(--glass-solid); border: 0; border-radius: 28px;
     box-shadow: 0 -14px 44px rgba(0,0,0,.5);
     overscroll-behavior: contain;
-    transform: translateY(calc(100% + 34px + env(safe-area-inset-bottom))); visibility: hidden;
+    transform: translateY(calc(100% + var(--dock-b) + 24px)); visibility: hidden;
     transition: transform .34s cubic-bezier(.2,.8,.2,1), visibility 0s .34s;
   }
   .js .filters.open { transform: none; visibility: visible; transition: transform .34s cubic-bezier(.2,.8,.2,1), visibility 0s; }
