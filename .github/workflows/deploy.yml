@@ -62,9 +62,11 @@ jobs:
           TOKEN: ${{ secrets.COOLIFY_TOKEN }}
         run: |
           if [ -z "$HOOK" ]; then echo "::error::Falta o secret COOLIFY_DEPLOY_HOOK."; exit 1; fi
+          if [ -z "$TOKEN" ]; then echo "::error::Falta o secret COOLIFY_TOKEN — sem ele não dá para confirmar que o deploy acabou bem."; exit 1; fi
           resp=$(curl --fail --silent --show-error -X POST "$HOOK" ${TOKEN:+-H "Authorization: Bearer $TOKEN"})
           echo "$resp"
           dep=$(printf '%s' "$resp" | grep -o '"deployment_uuid":"[^"]*"' | head -1 | cut -d'"' -f4)
+          if [ -z "$dep" ]; then echo "::error::O Coolify não devolveu deployment_uuid — não dá para confirmar que o deploy acabou bem."; exit 1; fi
           echo "deployment_uuid=$dep" >> "$GITHUB_OUTPUT"
           # A base da API do Coolify é a do próprio hook (http://<ip-interno>:8000).
           echo "base=$(printf '%s' "$HOOK" | sed -E 's#^(https?://[^/]+).*#\1#')" >> "$GITHUB_OUTPUT"
@@ -77,8 +79,8 @@ jobs:
           TOKEN: ${{ secrets.COOLIFY_TOKEN }}
         run: |
           if [ -z "$DEP" ] || [ -z "$TOKEN" ]; then
-            echo "::warning::Sem deployment_uuid ou sem COOLIFY_TOKEN — deploy disparado, mas não dá para confirmar o fim."
-            exit 0
+            echo "::error::Sem deployment_uuid ou sem COOLIFY_TOKEN — não dá para confirmar o fim do deploy."
+            exit 1
           fi
           st=""
           for i in $(seq 1 90); do
