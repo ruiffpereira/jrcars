@@ -9,7 +9,7 @@
 #   secrets:   WIREGUARD_CONFIG    — wg0.conf do peer dos SITES (não o da API/BO)
 #              COOLIFY_DEPLOY_HOOK — URL de deploy desta app no Coolify
 #              COOLIFY_TOKEN       — token da API do Coolify (Bearer)
-#   variables: DEPLOY_ENABLED = true   (enquanto não estiver, o job não corre)
+#   variables: (nenhuma obrigatória; sem secrets, o job falha: DEC-121)
 #              SITE_URL (opcional)     — https://<domínio>; com ela o job confirma que o site responde
 name: Deploy
 
@@ -25,7 +25,6 @@ concurrency:
 jobs:
   deploy:
     name: Deploy (Coolify) e confirmação
-    if: vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Entrar na rede WireGuard (o painel do Coolify não é público)

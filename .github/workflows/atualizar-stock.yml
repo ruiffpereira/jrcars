@@ -1,7 +1,7 @@
 # Rebuild periódico para o site refletir o stock atual do StandVirtual.
 # Num site estático, o stock só muda quando há um novo build+deploy — este
 # workflow dispara o build hook do alojamento (Netlify / Vercel / Cloudflare
-# Pages) 4x por dia. As variáveis SV_* devem estar configuradas no alojamento.
+# Pages) à mão (sem horário, 2.54). As variáveis SV_* devem estar configuradas no alojamento.
 #
 # Setup (uma vez): criar um "build hook" no painel do alojamento e guardar o
 # URL como secret DEPLOY_HOOK_URL neste repositório GitHub
@@ -10,8 +10,6 @@
 name: Atualizar stock (StandVirtual)
 
 on:
-  schedule:
-    - cron: '0 6,10,14,18 * * *' # 4x/dia (UTC)
   workflow_dispatch: {}
 
 jobs:
