@@ -3,7 +3,7 @@
 // instalar, auditoria e o build (o mesmo que `pnpm gate`). Usa npm (package-lock.json).
 // Recusa com a árvore suja. Tudo verde: carimba o commit em .git/gate-completo.
 import { spawnSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 
 function git(...args) {
   return spawnSync("git", args, { encoding: "utf8" }).stdout || "";
@@ -14,10 +14,26 @@ function corre(comando, env = {}) {
   return resultado.status === 0;
 }
 
+// No Windows, o Node 24 aborta ao sair do `astro build` (UV_HANDLE_CLOSING, código 3221226505)
+// DEPOIS de escrever o site. Só aceitamos esse código se o build disse "Complete!" e o dist existe.
+const CODIGO_ABORTO_WINDOWS = 3221226505;
+
+function correBuild(comando) {
+  const resultado = spawnSync(comando, { shell: true, encoding: "utf8", stdio: ["inherit", "pipe", "pipe"] });
+  process.stdout.write(resultado.stdout || "");
+  process.stderr.write(resultado.stderr || "");
+  if (resultado.status === 0) return true;
+  if (resultado.status !== CODIGO_ABORTO_WINDOWS) return false;
+  const terminouBem = (resultado.stdout || "").includes("Complete!");
+  if (!terminouBem || !existsSync("dist/index.html")) return false;
+  console.log("(aviso: o Node abortou ao sair, mas o build terminou bem e o dist existe)");
+  return true;
+}
+
 const passos = [
   { nome: "Instalar dependências", comando: "npm ci" },
   { nome: "Auditoria de dependências (críticas)", comando: "npm audit --audit-level=critical" },
-  { nome: "Build", comando: "npm run build" },
+  { nome: "Build", comando: "npm run build", build: true },
 ];
 
 function recusa(mensagem) {
@@ -46,7 +62,7 @@ function main() {
   for (const passo of passos) {
     console.log(`\n=== ${passo.nome} ===`);
     const inicio = Date.now();
-    const passou = corre(passo.comando, passo.env);
+    const passou = passo.build ? correBuild(passo.comando) : corre(passo.comando, passo.env);
     tempos.push(`${formatarTempo(Date.now() - inicio).padStart(8)}  ${passo.nome}`);
     if (!passou) {
       console.error(`\nFALHOU: ${passo.nome}`);
