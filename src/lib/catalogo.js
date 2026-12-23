@@ -2,12 +2,11 @@
 // escolha de 1 ou 2 carros por linha. Os cartões já vêm no HTML; aqui só se mostram
 // e escondem (24 de cada vez), por isso funciona bem com centenas de carros.
 import { makeLists, showChosenCaps } from './lista.js';
+import { NO_FILTER, plain, matchesFilters } from './filtro.js';
 
 const VIEW_KEY = 'jrcars-vista';
-const NO_FILTER = 'all';
-
-// Sem maiúsculas nem acentos, para «elétrico» encontrar «Elétrico» e «eletrico».
-const plain = (text) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+// Filtros que vêm da pesquisa do topo e não têm lista na folha (aparecem no resumo por baixo do título).
+const SEARCH_ONLY = ['model', 'priceFrom', 'priceTo', 'yearFrom', 'yearTo'];
 
 const SORTS = {
   default: (a, b) => a.order - b.order,
@@ -24,6 +23,7 @@ function readItems(grid) {
     el,
     order,
     brand: el.dataset.brand,
+    model: el.dataset.model,
     fuel: el.dataset.fuel,
     body: el.dataset.body,
     price: +el.dataset.price,
@@ -39,7 +39,7 @@ export function startCatalog() {
   const pageSize = +grid.dataset.pageSize;
   const items = readItems(grid);
 
-  const state = { q: '', brand: NO_FILTER, fuel: NO_FILTER, body: NO_FILTER, maxPrice: NO_FILTER, maxKm: NO_FILTER, sort: 'default', shown: pageSize };
+  const state = { q: '', brand: NO_FILTER, model: NO_FILTER, priceFrom: NO_FILTER, priceTo: NO_FILTER, yearFrom: NO_FILTER, yearTo: NO_FILTER, fuel: NO_FILTER, body: NO_FILTER, maxPrice: NO_FILTER, maxKm: NO_FILTER, sort: 'default', shown: pageSize };
 
   // Cada filtro e o select que o mostra.
   const selects = {
@@ -53,19 +53,8 @@ export function startCatalog() {
   // Troca os <select> por listas à medida (o <select> continua a ser a fonte dos valores).
   const refreshLists = makeLists(byId('filters'));
 
-  function matches(item) {
-    const words = plain(state.q).split(' ').filter(Boolean);
-    if (!words.every((word) => item.text.includes(word))) return false;
-    if (state.brand !== NO_FILTER && item.brand !== state.brand) return false;
-    if (state.fuel !== NO_FILTER && item.fuel !== state.fuel) return false;
-    if (state.body !== NO_FILTER && item.body !== state.body) return false;
-    if (state.maxPrice !== NO_FILTER && item.price > +state.maxPrice) return false;
-    if (state.maxKm !== NO_FILTER && item.km > +state.maxKm) return false;
-    return true;
-  }
-
   function activeFilters() {
-    return filterKeys.filter((key) => state[key] !== NO_FILTER).length;
+    return [...filterKeys, ...SEARCH_ONLY].filter((key) => state[key] !== NO_FILTER).length;
   }
 
   function showCards(found) {
@@ -78,7 +67,8 @@ export function startCatalog() {
 
   function showNumbers(found) {
     const n = found.length;
-    byId('count').textContent = n + (n === 1 ? ' carro' : ' carros');
+    byId('count').textContent = n + (n === 1 ? ' viatura' : ' viaturas');
+    showSummary();
     byId('empty').hidden = n > 0;
     byId('more').hidden = n <= state.shown;
     byId('showing').textContent = 'A mostrar ' + Math.min(state.shown, n) + ' de ' + n;
@@ -91,7 +81,7 @@ export function startCatalog() {
     const dockSearch = byId('dockSearch');
     if (active > 0) dockSearch.setAttribute('aria-label', 'Procurar, ' + active + (active === 1 ? ' filtro ativo' : ' filtros ativos'));
     else dockSearch.removeAttribute('aria-label');
-    byId('sheetApply').textContent = 'Ver ' + n + (n === 1 ? ' carro' : ' carros');
+    byId('sheetApply').textContent = 'Ver ' + n + (n === 1 ? ' viatura' : ' viaturas');
   }
 
   function syncControls() {
@@ -99,16 +89,30 @@ export function startCatalog() {
     byId('fSort').value = state.sort;
     refreshLists();
     // a pesquisa existe em dois campos (página e folha): mantêm-se iguais
-    ['q', 'qSheet'].forEach((id) => {
-      if (byId(id).value !== state.q) byId(id).value = state.q;
-    });
+    if (byId('qSheet').value !== state.q) byId('qSheet').value = state.q;
     document.querySelectorAll('.chip').forEach((chip) => {
       chip.setAttribute('aria-pressed', String(state[chip.dataset.filter] === chip.dataset.value));
     });
   }
 
+  // O que a pesquisa do topo escolheu e a folha não mostra: uma linha por baixo do título.
+  function showSummary() {
+    const parts = [];
+    if (state.model !== NO_FILTER) parts.push(state.model);
+    if (state.priceFrom !== NO_FILTER || state.priceTo !== NO_FILTER) {
+      const from = state.priceFrom === NO_FILTER ? 'mín.' : (+state.priceFrom).toLocaleString('pt-PT') + ' €';
+      const to = state.priceTo === NO_FILTER ? 'máx.' : (+state.priceTo).toLocaleString('pt-PT') + ' €';
+      parts.push('Preço ' + from + ' – ' + to);
+    }
+    if (state.yearFrom !== NO_FILTER || state.yearTo !== NO_FILTER) {
+      parts.push('Ano ' + (state.yearFrom === NO_FILTER ? 'mín.' : state.yearFrom) + ' – ' + (state.yearTo === NO_FILTER ? 'máx.' : state.yearTo));
+    }
+    byId('resumo').hidden = parts.length === 0;
+    byId('resumoTexto').textContent = parts.join(' · ');
+  }
+
   function render() {
-    const found = items.filter(matches).sort(SORTS[state.sort]);
+    const found = items.filter((item) => matchesFilters(item, state)).sort(SORTS[state.sort]);
     showCards(found);
     showNumbers(found);
     syncControls();
@@ -123,8 +127,8 @@ export function startCatalog() {
 
   function clearFilters() {
     filterKeys.forEach((key) => { state[key] = NO_FILTER; });
+    SEARCH_ONLY.forEach((key) => { state[key] = NO_FILTER; });
     state.q = '';
-    byId('q').value = '';
     byId('qSheet').value = '';
     state.shown = pageSize;
     render();
@@ -132,7 +136,6 @@ export function startCatalog() {
 
   filterKeys.forEach((key) => selects[key]?.addEventListener('change', () => change(key, selects[key].value)));
   byId('fSort').addEventListener('change', (e) => change('sort', e.target.value));
-  byId('q').addEventListener('input', (e) => change('q', e.target.value));
   byId('qSheet').addEventListener('input', (e) => change('q', e.target.value));
   document.querySelectorAll('.chip').forEach((chip) => {
     chip.addEventListener('click', () => {
@@ -264,22 +267,25 @@ export function startCatalog() {
     try { localStorage.setItem(VIEW_KEY, one ? 'um' : 'dois'); } catch (e) { /* sem localStorage */ }
   });
 
-  // Pesquisa: Enter fecha o teclado e leva aos carros.
-  byId('pesquisa').addEventListener('submit', (e) => {
-    e.preventDefault();
-    byId('q').blur();
+  // A pesquisa do topo (montra.js) manda os filtros e leva à lista.
+  document.addEventListener('filtrar', (e) => {
+    Object.keys(state).forEach((key) => {
+      if (key in e.detail) state[key] = e.detail[key];
+    });
+    state.q = '';
+    state.shown = pageSize;
+    render();
     byId('catalogo').scrollIntoView();
   });
 
-  // «Procurar»: no telemóvel abre a folha (sem teclado); no computador foca a
-  // pesquisa do topo da página.
+  // «Procurar»: no telemóvel abre a folha (sem teclado); no computador leva à pesquisa do topo.
   function goSearch() {
     if (phone.matches) {
       openSheet();
       return;
     }
-    window.scrollTo({ top: 0 });
-    byId('q').focus({ preventScroll: true });
+    byId('pesquisa').scrollIntoView();
+    byId('pMarca')?.focus({ preventScroll: true });
   }
   document.querySelectorAll('[data-search]').forEach((link) => {
     link.addEventListener('click', (e) => {

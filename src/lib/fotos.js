@@ -109,6 +109,9 @@ export function startFotos() {
     draw();
     if (counter) counter.textContent = index + 1 + ' / ' + photos.length;
     if (announce && announceIt) announce.textContent = `Foto ${index + 1} de ${photos.length}`;
+    // Um botão que fica desligado não pode ficar com o foco: passa para o outro.
+    if (prevButton && index === 0 && document.activeElement === prevButton) nextButton.focus();
+    if (nextButton && index === photos.length - 1 && document.activeElement === nextButton) prevButton.focus();
     if (prevButton) prevButton.disabled = index === 0;
     if (nextButton) nextButton.disabled = index === photos.length - 1;
     // as vizinhas ficam a caminho, para a passagem não mostrar um vazio

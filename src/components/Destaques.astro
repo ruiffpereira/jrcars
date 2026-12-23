@@ -1,0 +1,36 @@
+---
+import { cars, featured, fmt, fmtPrice } from '../data/cars.js';
+---
+<section id="destaques" class="secao escura corte" data-nav="catalogo" aria-labelledby="destaques-h">
+  <div class="wrap">
+    <p class="rotulo">Stock</p>
+    <h2 id="destaques-h" class="titulo">Viaturas em destaque</h2>
+    <ul class="destaques" style={`--n:${featured.length}`}>
+      {featured.map((car) => (
+        <li class="destaque-carro">
+          <a href={`/viaturas/${car.slug}/`}>
+            <span class="destaque-img">
+              <img src={car.img} width="700" height="525" alt="" loading="lazy" decoding="async" />
+              <span class:list={['etiqueta', !car.semi && 'usado']}>{car.semi ? 'Seminovo' : 'Usado'}</span>
+            </span>
+            <span class="destaque-corpo">
+              <b class="destaque-nome">{car.name}</b>
+              <span class="ficha">
+                {car.year && <span>{car.year}</span>}
+                {car.km > 0 && <span>{fmt(car.km)} km</span>}
+                <span class="ficha-comb">{car.fuel}</span>
+              </span>
+              <span class="destaque-baixo">
+                <span class="preco">{fmtPrice(car.price)}</span>
+                <span class="ver">Ver <span aria-hidden="true">›</span></span>
+              </span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="centro">
+      <a class="botao" href="#catalogo">Ver todas as {cars.length} viaturas <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>

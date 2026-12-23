@@ -1,28 +1,30 @@
 # Rebuild periódico para o site refletir o stock atual do StandVirtual.
 # Num site estático, o stock só muda quando há um novo build+deploy — este
-# workflow dispara o build hook do alojamento (Netlify / Vercel / Cloudflare
-# Pages) à mão (sem horário, 2.54). As variáveis SV_* devem estar configuradas no alojamento.
+# workflow lança o deploy.yml (WireGuard + hook do Coolify + acompanhamento)
+# na main uma vez por dia (05:00 UTC) e à mão. O build no Coolify corre
+# `npm run build`, que lê a página pública do stand (DEC-148); se a leitura
+# falhar, o site fica com o último stock guardado no repo
+# (src/data/stock-standvirtual.json).
 #
-# Setup (uma vez): criar um "build hook" no painel do alojamento e guardar o
-# URL como secret DEPLOY_HOOK_URL neste repositório GitHub
-# (Settings → Secrets and variables → Actions).
+# Sem segredos novos: usa o GITHUB_TOKEN. Um workflow_dispatch lançado com o
+# GITHUB_TOKEN dispara workflows (ao contrário de push/pull_request).
 
 name: Atualizar stock (StandVirtual)
 
 on:
+  schedule:
+    - cron: '0 5 * * *' # 1×/dia, hora calma
   workflow_dispatch: {}
+
+permissions:
+  actions: write
 
 jobs:
   rebuild:
     runs-on: ubuntu-latest
     steps:
-      - name: Disparar build hook do alojamento
+      - name: Lançar o deploy na main
         env:
-          DEPLOY_HOOK_URL: ${{ secrets.DEPLOY_HOOK_URL }}
-        run: |
-          if [ -z "$DEPLOY_HOOK_URL" ]; then
-            echo "::error::Secret DEPLOY_HOOK_URL não configurado — criar um build hook no alojamento (Netlify/Vercel/Cloudflare Pages) e guardar o URL como secret."
-            exit 1
-          fi
-          curl -fsS -X POST "$DEPLOY_HOOK_URL"
-          echo "Build hook disparado — o alojamento vai reconstruir o site com o stock atual."
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run deploy.yml --ref main

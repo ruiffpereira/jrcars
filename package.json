@@ -4,8 +4,10 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
-    "gate": "astro build",
+    "stock": "node scripts/atualizar-stock.mjs",
+    "test": "node --test test/standvirtual.test.mjs",
+    "build": "node scripts/atualizar-stock.mjs && astro build",
+    "gate": "node --test test/standvirtual.test.mjs && astro build",
     "gate:completo": "node scripts/gate-completo.mjs",
     "no-ar": "node scripts/no-ar.mjs",
     "preview": "astro preview",

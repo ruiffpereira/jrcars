@@ -1,0 +1,143 @@
+---
+import { cars, brands, fuels, bodies, featured, fmt, fmtPrice } from '../data/cars.js';
+
+// O topo «montra»: a foto de um destaque do stock, o cartão do destaque e a pesquisa com contagem ao vivo.
+const total = cars.length;
+const firstCar = featured[0];
+const prices = cars.map((c) => c.price);
+const years = cars.map((c) => c.year).filter(Boolean);
+const priceMin = Math.floor(Math.min(...prices) / 500) * 500;
+const priceMax = Math.ceil(Math.max(...prices) / 500) * 500;
+const yearMin = years.length > 0 ? Math.min(...years) : 0;
+const yearMax = years.length > 0 ? Math.max(...years) : 0;
+const hasPriceRange = priceMax > priceMin;
+const hasYearRange = yearMax > yearMin;
+
+const modelsByBrand = {};
+cars.forEach((c) => {
+  modelsByBrand[c.brand] = modelsByBrand[c.brand] ?? [];
+  if (!modelsByBrand[c.brand].includes(c.model)) modelsByBrand[c.brand].push(c.model);
+});
+Object.values(modelsByBrand).forEach((list) => list.sort());
+
+const details = (c) => [c.year, c.km > 0 ? `${fmt(c.km)} km` : ''].filter(Boolean).join(' · ');
+const data = {
+  cars: cars.map((c) => ({ brand: c.brand, model: c.model, fuel: c.fuel, body: c.body ?? '', price: c.price, km: c.km, year: c.year ?? 0 })),
+  featured: featured.map((c) => ({ name: c.name, href: `/viaturas/${c.slug}/`, details: details(c), price: fmtPrice(c.price) })),
+  modelsByBrand,
+  price: { min: priceMin, max: priceMax },
+  year: { min: yearMin, max: yearMax },
+};
+// Os dados vêm de fora (StandVirtual): um "<" no texto não pode fechar o <script>.
+const dataJson = JSON.stringify(data).replace(/</g, '\\u003c');
+---
+<section id="inicio" class="montra" data-nav="inicio" aria-labelledby="montra-h">
+  <div class="montra-fotos" id="montraFotos" aria-hidden="true" tabindex="-1">
+    {featured.map((c, i) => (
+      <div class="montra-foto">
+        <img
+          src={c.imgLarge ?? c.img}
+          crossorigin="anonymous"
+          onerror="this.removeAttribute('crossorigin')"
+          width="1080"
+          height="720"
+          alt=""
+          loading={i === 0 ? 'eager' : 'lazy'}
+          fetchpriority={i === 0 ? 'high' : undefined}
+          decoding="async"
+        />
+      </div>
+    ))}
+  </div>
+  <div class="montra-in">
+    <p class="rotulo">Comércio de automóveis · Ponte de Lima</p>
+    <h1 id="montra-h" class="titulo">Encontre o carro certo para si</h1>
+    <p class="montra-sub">Confiança, transparência e qualidade, do primeiro contacto à entrega das chaves.</p>
+
+    <form class="pesquisa" id="pesquisa" role="search" aria-label="Pesquisar viaturas" action="#catalogo">
+      <div class:list={['linha4', bodies.length === 0 && 'tres']}>
+        <div class="campo">
+          <label for="pMarca">Marca</label>
+          <select class="p-sel" id="pMarca">
+            <option value="all">Todas</option>
+            {brands.map((b) => <option value={b}>{b}</option>)}
+          </select>
+        </div>
+        <div class="campo campo-extra">
+          <label for="pModelo">Modelo</label>
+          <select class="p-sel" id="pModelo" disabled>
+            <option value="all">Todos</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="pComb">Combustível</label>
+          <select class="p-sel" id="pComb">
+            <option value="all">Todos</option>
+            {fuels.map((f) => <option value={f}>{f}</option>)}
+          </select>
+        </div>
+        {bodies.length > 0 && (
+          <div class="campo campo-extra">
+            <label for="pTipo">Tipo</label>
+            <select class="p-sel" id="pTipo">
+              <option value="all">Todos</option>
+              {bodies.map((b) => <option value={b}>{b}</option>)}
+            </select>
+          </div>
+        )}
+      </div>
+      <div class="desliz">
+        {hasPriceRange && (
+          <div class="desliz-grupo" id="gPreco">
+            <div class="cab">Preço <b class="num" id="vPreco">{fmt(priceMin)} € – {fmt(priceMax)} €</b></div>
+            <div class="pista">
+              <span class="pista-fio"><i class="cheio" id="cheioPreco"></i></span>
+              <input type="range" id="pPrecoDe" aria-label="Preço mínimo" min={priceMin} max={priceMax} step="500" value={priceMin} />
+              <input type="range" id="pPrecoAte" aria-label="Preço máximo" min={priceMin} max={priceMax} step="500" value={priceMax} />
+            </div>
+          </div>
+        )}
+        {hasYearRange && (
+          <div class="desliz-grupo campo-extra" id="gAno">
+            <div class="cab">Ano <b class="num" id="vAno">{yearMin} – {yearMax}</b></div>
+            <div class="pista">
+              <span class="pista-fio"><i class="cheio" id="cheioAno"></i></span>
+              <input type="range" id="pAnoDe" aria-label="Ano mínimo" min={yearMin} max={yearMax} step="1" value={yearMin} />
+              <input type="range" id="pAnoAte" aria-label="Ano máximo" min={yearMin} max={yearMax} step="1" value={yearMax} />
+            </div>
+          </div>
+        )}
+      </div>
+      <div class="pe-pesq">
+        <span class="conta" aria-live="polite"><b id="pConta">{total}</b> <span id="pContaTexto">{total === 1 ? 'viatura encontrada' : 'viaturas encontradas'}</span></span>
+        <a class="botao" id="pVer" href="#catalogo">Ver {total === 1 ? 'a viatura' : `as ${total} viaturas`}</a>
+      </div>
+    </form>
+
+    {firstCar && (
+      <div class="destaque glass" id="destaque">
+        <div class="destaque-info">
+          <a class="destaque-link" id="destaqueLink" href={`/viaturas/${firstCar.slug}/`}>
+            <b id="destaqueNome">{firstCar.name}</b>
+            <span id="destaqueDetalhes">{details(firstCar)}</span>
+            <span class="sr-only" id="destaqueSr">, {fmtPrice(firstCar.price)}</span>
+          </a>
+          {featured.length > 1 && (
+            <div class="pontos" role="group" aria-label="Viaturas em destaque">
+              {featured.map((c, i) => (
+                <button type="button" class="ponto" data-i={i} aria-label={`Mostrar o destaque ${i + 1} de ${featured.length}: ${c.name}`} aria-pressed={i === 0 ? 'true' : 'false'}><i></i></button>
+              ))}
+              <button type="button" class="ponto pausa" id="pausaDestaques" aria-label="Parar a troca automática dos destaques">
+                <svg class="ico-pausa" viewBox="0 0 10 10" width="10" height="10" fill="currentColor" aria-hidden="true"><rect x="1.500" y="1" width="2.500" height="8"/><rect x="6" y="1" width="2.500" height="8"/></svg>
+                <svg class="ico-play" viewBox="0 0 10 10" width="10" height="10" fill="currentColor" aria-hidden="true"><path d="M2 1l7 4-7 4z"/></svg>
+              </button>
+            </div>
+          )}
+        </div>
+        <span class="destaque-preco preco num" id="destaquePreco" aria-hidden="true">{fmtPrice(firstCar.price)}</span>
+      </div>
+    )}
+  </div>
+  <div class="montra-corte" aria-hidden="true"></div>
+  <script type="application/json" id="montraDados" set:html={dataJson} />
+</section>

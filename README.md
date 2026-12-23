@@ -60,8 +60,8 @@ jrcars-astro/
     ├── components/
     │   ├── SEO.astro       # meta tags + JSON-LD
     │   ├── Nav.astro
-    │   ├── Hero.astro
-    │   ├── Trust.astro
+    │   ├── Montra.astro
+    │   ├── Destaques.astro
     │   ├── Catalog.astro
     │   ├── Financing.astro
     │   ├── Services.astro
@@ -75,29 +75,18 @@ jrcars-astro/
 
 Toda a informação das viaturas e da empresa está em **`src/data/cars.js`** — o catálogo, os filtros, o destaque do hero e o JSON-LD de SEO são gerados automaticamente a partir dela.
 
-**Com o StandVirtual configurado (abaixo), a lista de viaturas passa a vir automaticamente dos anúncios ativos do stand** e a lista manual de `cars.js` serve apenas de demonstração/fallback quando não há credenciais.
+**Com o StandVirtual (abaixo), a lista de viaturas passa a vir automaticamente dos anúncios ativos do stand** e a lista manual de `cars.js` serve apenas de demonstração/fallback quando não há credenciais.
 
 ## Stock automático via StandVirtual
 
-Em cada `npm run build`, o site vai buscar os anúncios **ativos** da conta do stand no StandVirtual (`src/data/standvirtual.js`) e gera o catálogo com eles: nome, preço, ano, quilómetros, combustível, badge Seminovo/Usado e fotos (CDN do StandVirtual).
+Em cada `npm run build`, `scripts/atualizar-stock.mjs` lê a **página pública do stand** (`https://jrcars.standvirtual.com/` e a página de cada anúncio; DEC-148) e guarda o resultado em `src/data/stock-standvirtual.json`: nome, preço e etiquetas do preço, ano, quilómetros, combustível, caixa, potência, cor, ficha completa, descrição (em texto), equipamento por grupos e todas as fotos. As fotos são copiadas para `public/stock/<anúncio>/` (nomes estáveis; só se descarregam as que faltam; o que já não está à venda é apagado).
 
-### Configurar (copiar `.env.example` para `.env`)
-
-Há duas opções — basta uma:
-
-| Opção | Variáveis | Como obter |
-|-------|-----------|-----------|
-| **A. API oficial** (recomendada) | `SV_CLIENT_ID`, `SV_CLIENT_SECRET`, `SV_USERNAME`, `SV_PASSWORD` | Pedir `client_id`/`client_secret` por email a **api@standvirtual.com** (exclusivo de contas profissionais). Username/password são o login normal da conta. Docs: [standvirtual.com/api/doc](https://www.standvirtual.com/api/doc/) |
-| **B. Inventário público** | `SV_SELLER_UUID` | Funciona já hoje, sem pedir nada: é o UUID público do vendedor. Abrir um anúncio do stand, ver o código-fonte e procurar `sellerUUID`. Serve também de fallback automático da opção A. |
-
-Comportamento em caso de falha: se houver credenciais configuradas e o StandVirtual não responder, **o build falha de propósito** — o site publicado mantém o último stock real em vez de mostrar um catálogo vazio ou de demonstração.
+- **Honesto e leve:** 1 pedido à loja + 1 por anúncio, um a seguir ao outro, com ~1 s de pausa e um User-Agent que diz quem é (`jrcars-site`). Nunca se copiam telefones nem dados do vendedor. Se a resposta não for 200 ou vier uma página de bloqueio, pára-se logo e **fica o último stock bom** (o ficheiro JSON, que se faz commit); nunca se cai nos carros de demonstração se existir um stock guardado.
+- **Pode partir:** não é um acesso oficial; se o StandVirtual mudar a página, a leitura falha e o site fica com o último stock. O parser está em `src/data/standvirtual-parse.js` (testes: `npm test`, com HTML de exemplo em `test/fixtures/`).
+- **API oficial (opcional, `.env.example`):** com `SV_CLIENT_ID`, `SV_CLIENT_SECRET`, `SV_USERNAME` e `SV_PASSWORD` preenchidos manda a API oficial (`src/data/standvirtual.js`) e a página pública não é lida. Com a API oficial a falhar fica o último stock guardado.
+- `npm run stock` só atualiza o stock; `npm run gate` corre os testes e o build **sem rede** (usa o stock guardado).
+- Seminovo: o anúncio diz «Novo», ou tem até 2 anos e entre 1 e 30 000 km; senão é Usado.
 
 ### Atualização automática
 
-Como o site é estático, o stock só muda quando há novo build. O workflow [`.github/workflows/atualizar-stock.yml`](.github/workflows/atualizar-stock.yml) dispara o build hook do alojamento 4x/dia:
-
-1. Publicar o site num alojamento com build hooks (Netlify, Vercel ou Cloudflare Pages) e configurar aí as variáveis `SV_*`.
-2. Criar um *build hook* no painel do alojamento e guardar o URL como secret **`DEPLOY_HOOK_URL`** no repositório GitHub (Settings → Secrets and variables → Actions).
-3. (Opcional) Ajustar o horário no `cron` do workflow.
-
-Alternativa sem GitHub Actions: agendar o build diretamente no alojamento (ex.: Netlify Scheduled Builds) ou correr `npm run build` + deploy num cron de um servidor próprio.
+Como o site é estático, o stock só muda quando há novo build. O workflow [`.github/workflows/atualizar-stock.yml`](.github/workflows/atualizar-stock.yml) lança o `deploy.yml` na `main` **1×/dia (05:00 UTC)** e à mão, com o `GITHUB_TOKEN` (sem segredos novos). O build no Coolify corre `npm run build`, que lê primeiro a página pública do stand; se a leitura falhar, fica o último stock guardado no repo.

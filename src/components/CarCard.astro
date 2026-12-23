@@ -19,6 +19,7 @@ const details = [car.year, car.fuel].filter(Boolean).join(' · ');
   href={`/viaturas/${car.slug}/`}
   hidden={hidden}
   data-brand={filterable ? car.brand : undefined}
+  data-model={filterable ? car.model : undefined}
   data-fuel={filterable ? car.fuel : undefined}
   data-body={filterable ? (car.body ?? '') : undefined}
   data-price={filterable ? car.price : undefined}
@@ -42,7 +43,7 @@ const details = [car.year, car.fuel].filter(Boolean).join(' · ');
   </span>
   <span class="card-body">
     <span class="card-top">
-      <span class="card-price">{fmtPrice(car.price)}</span>
+      <span class="card-price preco">{fmtPrice(car.price)}</span>
       {car.km > 0 && <span class="card-km">{fmt(car.km)} km</span>}
     </span>
     <span class="card-name">{car.name}</span>

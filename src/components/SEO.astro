@@ -1,5 +1,5 @@
 ---
-import { cars, company, openingHoursLd } from '../data/cars.js';
+import { cars, company, openingHoursLd, absoluteUrl } from '../data/cars.js';
 
 export interface Props {
   title?: string;
@@ -14,7 +14,7 @@ const {
   title = 'JRCARS — Automóveis Usados e Seminovos em Ponte de Lima',
   description = company.description,
   // Sem imagem própria: a foto de uma viatura do stock (nunca uma foto genérica a sugerir um espaço).
-  image = cars[0]?.imgLarge ?? cars[0]?.img,
+  image = cars[0] ? absoluteUrl(cars[0].imgLarge ?? cars[0].img) : undefined,
   extraLd,
 } = Astro.props;
 
@@ -62,7 +62,7 @@ const inventoryLd = {
       ...(c.year ? { vehicleModelDate: String(c.year) } : {}),
       fuelType: c.fuel,
       ...(c.km > 0 ? { mileageFromOdometer: { '@type': 'QuantitativeValue', value: c.km, unitCode: 'KMT' } } : {}),
-      image: c.img,
+      image: absoluteUrl(c.img),
       offers: {
         '@type': 'Offer',
         price: c.price,
@@ -116,7 +116,7 @@ const inventoryLd = {
 <!-- Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Schibsted+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,700;125,800&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
 
 <!-- Structured data -->
 <script type="application/ld+json" set:html={safeJson(dealerLd)} />

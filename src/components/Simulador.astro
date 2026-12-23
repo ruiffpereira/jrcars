@@ -3,19 +3,26 @@
 // Com `price`: o valor do carro é fixo (página de cada carro). A conta está em lib/financing.js.
 export interface Props {
   price?: number;
+  // Na página de um carro não há h2 antes: o título do simulador é um h2.
+  heading?: 'h2' | 'h3';
 }
-const { price } = Astro.props;
+import { fmt } from '../lib/financing.js';
+const { price, heading = 'h3' } = Astro.props;
+const Heading = heading;
 const fixed = price !== undefined;
 const half = fixed ? Math.floor(price / 2 / 500) * 500 : 50000;
 const startDown = fixed ? Math.min(Math.round((price * 0.1) / 500) * 500, half) : 6000;
 ---
 <div class="calc" id="simulador" data-price={fixed ? price : undefined}>
-  <h3 class="calc-h">Simulador de Financiamento</h3>
+  <Heading class="calc-h">Simulador de Financiamento</Heading>
   {!fixed && (
     <div class="slider-grp">
       <div class="slider-top"><label class="slider-label" for="sPrice">Valor da viatura</label><span class="slider-val" id="vPrice"></span></div>
       <input type="range" id="sPrice" min="5000" max="100000" step="500" value="32000" />
     </div>
+  )}
+  {fixed && (
+    <div class="slider-top valor-fixo"><span class="slider-label">Valor da viatura</span><span class="slider-val">€ {fmt(price)}</span></div>
   )}
   <div class="slider-grp">
     <div class="slider-top"><label class="slider-label" for="sDown">Entrada inicial</label><span class="slider-val" id="vDown"></span></div>
@@ -29,6 +36,7 @@ const startDown = fixed ? Math.min(Math.round((price * 0.1) / 500) * 500, half) 
     <p class="fin-res-label">Mensalidade estimada</p>
     <p class="fin-total" id="vMonthly"></p>
     <div class="fin-lines">
+      {fixed && <div class="fin-line"><span>Valor da viatura</span><span>€ {fmt(price)}</span></div>}
       <div class="fin-line"><span>Valor financiado</span><span id="lFin"></span></div>
       <div class="fin-line"><span>Prazo</span><span id="lTerm"></span></div>
       <div class="fin-line"><span>TAEG indicativa</span><span>8,9%</span></div>

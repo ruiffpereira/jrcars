@@ -1,5 +1,6 @@
 ---
-import { whatsappLink } from '../data/cars.js';
+import { whatsappLink, sellMessage } from '../data/cars.js';
+import IconeWhatsapp from './IconeWhatsapp.astro';
 
 const services = [
   { t: 'Compra e venda', msg: 'Olá, gostava de saber mais sobre a compra e venda de automóveis.', x: 'Automóveis usados e seminovos.', d: 'M5 16l1.5-5a2 2 0 011.9-1.4h7.2a2 2 0 011.9 1.4L19 16 M3 16h18v3a1 1 0 01-1 1h-1.5a1 1 0 01-1-1v-1h-11v1a1 1 0 01-1 1H4a1 1 0 01-1-1z' },
@@ -8,11 +9,11 @@ const services = [
   { t: 'Matrículas', msg: 'Olá, gostava de saber mais sobre matrículas.', x: 'Fazemos matrículas.', d: 'M4 7h16a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V9a2 2 0 012-2z M6 12h12' },
 ];
 ---
-<section id="servicos" aria-labelledby="serv-h">
+<section id="servicos" class="secao clara corte" data-nav="servicos" aria-labelledby="serv-h">
   <div class="wrap">
     <div class="sec-head rv">
-      <p class="eyebrow">O Que Oferecemos</p>
-      <h2 id="serv-h">Serviços</h2>
+      <p class="rotulo">O que oferecemos</p>
+      <h2 id="serv-h" class="titulo">Serviços</h2>
     </div>
     <div class="serv-grid">
       {services.map((s) => (
@@ -22,9 +23,12 @@ const services = [
           </div>
           <h3 class="serv-title">{s.t}</h3>
           {s.x && <p class="serv-text">{s.x}</p>}
-          <a class="serv-wa" href={whatsappLink(s.msg)} target="_blank" rel="noopener" aria-label={`Falar no WhatsApp sobre ${s.t.toLowerCase()}`}>Falar no WhatsApp</a>
+          <a class="serv-wa" href={whatsappLink(s.msg)} target="_blank" rel="noopener" aria-label={`Falar no WhatsApp sobre ${s.t.toLowerCase()}`}><IconeWhatsapp />Falar no WhatsApp</a>
         </div>
       ))}
+    </div>
+    <div class="centro">
+      <a class="botao" href={whatsappLink(sellMessage)} target="_blank" rel="noopener"><IconeWhatsapp />Vender o seu carro</a>
     </div>
   </div>
 </section>

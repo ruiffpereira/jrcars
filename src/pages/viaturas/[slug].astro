@@ -4,7 +4,8 @@ import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
 import CarCard from '../../components/CarCard.astro';
 import Simulador from '../../components/Simulador.astro';
-import { cars, company, fmt, fmtPrice, similarCars, whatsappLink } from '../../data/cars.js';
+import IconeWhatsapp from '../../components/IconeWhatsapp.astro';
+import { cars, company, fmt, fmtPrice, similarCars, whatsappLink, absoluteUrl } from '../../data/cars.js';
 
 // Uma página estática por carro, gerada dos mesmos dados da página inicial.
 export function getStaticPaths() {
@@ -22,14 +23,18 @@ const whatsappText = `Olá, tenho interesse no ${car.name}${yearPart}${kmPart} (
 const interestHref = whatsappLink(whatsappText);
 const similar = similarCars(car);
 
-const specs = [
-  ['Marca', car.brand],
-  car.year ? ['Ano', String(car.year)] : null,
-  car.km > 0 ? ['Quilómetros', `${fmt(car.km)} km`] : null,
-  ['Combustível', car.fuel],
-  car.body ? ['Carroçaria', car.body] : null,
-  ['Estado', car.semi ? 'Seminovo' : 'Usado'],
-].filter(Boolean);
+// Com o anúncio lido do StandVirtual, a ficha é a dele (marca, modelo, cor, caixa, potência, garantia…).
+const specs = car.details?.length > 0
+  ? car.details.map((d) => [d.label, d.value])
+  : [
+      ['Marca', car.brand],
+      car.year ? ['Ano', String(car.year)] : null,
+      car.km > 0 ? ['Quilómetros', `${fmt(car.km)} km`] : null,
+      ['Combustível', car.fuel],
+      car.body ? ['Carroçaria', car.body] : null,
+      ['Estado', car.semi ? 'Seminovo' : 'Usado'],
+    ].filter(Boolean);
+const equipment = car.equipment ?? [];
 
 const title = `${car.name}${car.year ? ` ${car.year}` : ''} — ${price} | JRCARS`;
 const description =
@@ -45,7 +50,7 @@ const carLd = {
   ...(car.year ? { vehicleModelDate: String(car.year) } : {}),
   fuelType: car.fuel,
   ...(car.km > 0 ? { mileageFromOdometer: { '@type': 'QuantitativeValue', value: car.km, unitCode: 'KMT' } } : {}),
-  image: photos,
+  image: photos.map(absoluteUrl),
   offers: {
     '@type': 'Offer',
     price: car.price,
@@ -65,7 +70,7 @@ const breadcrumbLd = {
   ],
 };
 ---
-<Layout title={title} description={description} image={photos[0]} extraLd={[carLd, breadcrumbLd]} skipTo="conteudo">
+<Layout title={title} description={description} image={absoluteUrl(photos[0])} extraLd={[carLd, breadcrumbLd]} skipTo="conteudo">
   <Nav whatsappText={whatsappText} />
   <main id="conteudo" class="car-page">
     <div class="wrap">
@@ -105,11 +110,16 @@ const breadcrumbLd = {
           <div class="car-head">
             <h1 class="car-title">{car.name}</h1>
             <p class="car-price">{price}</p>
+            {car.priceLabels?.length > 0 && (
+              <ul class="car-tags" aria-label="Condições do preço">
+                {car.priceLabels.map((label) => <li>{label}</li>)}
+              </ul>
+            )}
             <p class="car-sub">{[car.year, car.km > 0 ? `${fmt(car.km)} km` : null, car.fuel].filter(Boolean).join(" · ")}</p>
-            <a class="btn-main btn-wide" href={interestHref} target="_blank" rel="noopener">Tenho interesse</a>
+            <a class="btn-main btn-wide" href={interestHref} target="_blank" rel="noopener"><IconeWhatsapp />Tenho interesse</a>
             <p class="car-hint">Abre o WhatsApp com a mensagem já escrita.</p>
           </div>
-          {company.financing && <Simulador price={car.price} />}
+          {company.financing && <Simulador price={car.price} heading="h2" />}
         </div>
 
         <dl class="specs">
@@ -117,6 +127,30 @@ const breadcrumbLd = {
             <div class="spec-row"><dt>{label}</dt><dd>{value}</dd></div>
           ))}
         </dl>
+
+      {(car.description || equipment.length > 0) && (
+        <div class="car-more">
+          {car.description && (
+            <section aria-labelledby="car-desc-h">
+              <h2 id="car-desc-h" class="car-h2">Descrição</h2>
+              <p class="car-desc">{car.description}</p>
+            </section>
+          )}
+          {equipment.length > 0 && (
+            <section aria-labelledby="car-eq-h">
+              <h2 id="car-eq-h" class="car-h2">Equipamento</h2>
+              {equipment.map((group) => (
+                <details class="equip">
+                  <summary>{group.group} <span class="equip-n">{group.items.length}</span></summary>
+                  <ul>
+                    {group.items.map((item) => <li>{item}</li>)}
+                  </ul>
+                </details>
+              ))}
+            </section>
+          )}
+        </div>
+      )}
 
       {similar.length > 0 && (
         <section class="car-similar" aria-labelledby="car-sim-h">

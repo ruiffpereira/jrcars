@@ -7,7 +7,6 @@ interface ImportMetaEnv {
   readonly SV_CLIENT_SECRET?: string;
   readonly SV_USERNAME?: string;
   readonly SV_PASSWORD?: string;
-  readonly SV_SELLER_UUID?: string;
 }
 
 interface ImportMeta {

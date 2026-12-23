@@ -47,7 +47,25 @@ function addSlugs(list) {
   });
 }
 
-export const cars = addSlugs(liveCars ?? demoCars);
+// O modelo (para o filtro da pesquisa): o título sem a marca à frente, e só a primeira palavra
+// («911 Carrera S» → «911»); letras soltas e «Model» levam a palavra seguinte («A 250», «Model 3»).
+const BRAND_ALIASES = { vw: 'volkswagen' };
+function modelOf(car) {
+  if (car.model) return car.model;
+  const words = String(car.name).split(/\s+/).filter(Boolean);
+  const first = (words[0] ?? '').toLowerCase();
+  const brand = car.brand.toLowerCase();
+  const startsWithBrand = brand.startsWith(first) || BRAND_ALIASES[first] === brand;
+  if (startsWithBrand && words.length > 1) words.shift();
+  if (words.length > 1 && (words[0].length === 1 || words[0].toLowerCase() === 'model')) return `${words[0]} ${words[1]}`;
+  return words[0] ?? car.name;
+}
+
+export const cars = addSlugs(liveCars ?? demoCars).map((car) => ({ ...car, model: modelOf(car) }));
+
+// Destaques do topo e da secção «Viaturas em destaque»: os marcados com `destaque`, ou os 4 primeiros.
+const marked = cars.filter((c) => c.destaque);
+export const featured = (marked.length > 0 ? marked : cars).slice(0, 4);
 
 export const brands = [...new Set(cars.map(c => c.brand))].sort();
 export const fuels  = [...new Set(cars.map(c => c.fuel))].sort();
@@ -110,6 +128,12 @@ export const openingHoursLd = [
   { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '14:30', closes: '19:00' },
   { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Saturday', opens: '10:00', closes: '17:00' },
 ];
+
+// As fotos guardadas no site começam por «/»; o SEO e as partilhas precisam do endereço completo.
+export const absoluteUrl = (path) => (String(path).startsWith('/') ? `${company.url}${path}` : path);
+
+// Mensagem do «Vender o seu carro»: o cliente preenche os pontos no WhatsApp.
+export const sellMessage = 'Olá! Quero vender o meu carro. Marca: … Modelo: … Ano: … Quilómetros: …';
 
 // Ligação para abrir o WhatsApp do stand com a mensagem já escrita.
 export const whatsappLink = (message) =>

@@ -1,8 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Nav from '../components/Nav.astro';
-import Hero from '../components/Hero.astro';
-import Trust from '../components/Trust.astro';
+import Montra from '../components/Montra.astro';
+import Destaques from '../components/Destaques.astro';
+import Porque from '../components/Porque.astro';
 import Catalog from '../components/Catalog.astro';
 import Financing from '../components/Financing.astro';
 import Services from '../components/Services.astro';
@@ -11,11 +12,12 @@ import Footer from '../components/Footer.astro';
 import { company } from '../data/cars.js';
 ---
 <Layout skipTo="catalogo" skipLabel="Saltar para os carros">
-  <Nav />
+  <Nav overPhoto />
   <main>
-    <Hero />
+    <Montra />
+    <Destaques />
     <Catalog />
-    <Trust />
+    <Porque />
     {company.financing && <Financing />}
     <Services />
     <Contact />
@@ -24,12 +26,14 @@ import { company } from '../data/cars.js';
 
 <script>
   import { startCatalog } from '../lib/catalogo.js';
+  import { startMontra } from '../lib/montra.js';
   import { startSimulator } from '../lib/simulador.js';
   import { hideDockWhenTyping } from '../lib/teclado.js';
   import { startDock } from '../lib/dock.js';
   import { startTom } from '../lib/tom.js';
 
   startCatalog();
+  startMontra();
   startSimulator();
   hideDockWhenTyping();
   startDock();

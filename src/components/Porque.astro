@@ -1,0 +1,27 @@
+---
+import { company, whatsappLink } from '../data/cars.js';
+import IconeWhatsapp from './IconeWhatsapp.astro';
+// O lema do stand, com uma frase por palavra.
+const texts = [
+  'Cada viatura é escolhida e revista antes de chegar ao stand.',
+  'Histórico e quilómetros claros, sem letras pequenas.',
+  'Acompanhamos tudo, do primeiro contacto à entrega das chaves.',
+];
+---
+<section id="porque" class="secao clara corte" data-nav="" aria-labelledby="porque-h">
+  <div class="wrap">
+    <p class="rotulo">Quem somos</p>
+    <h2 id="porque-h" class="titulo">Porquê escolher-nos</h2>
+    <ul class="valores">
+      {company.motto.map((word, i) => (
+        <li class="valor">
+          <h3 class="valor-n">{word}</h3>
+          <p>{texts[i]}</p>
+        </li>
+      ))}
+    </ul>
+    <div class="centro">
+      <a class="botao" href={whatsappLink('Olá, gostava de saber mais sobre as viaturas da JRCARS.')} target="_blank" rel="noopener"><IconeWhatsapp />Falar com a JR Cars no WhatsApp</a>
+    </div>
+  </div>
+</section>

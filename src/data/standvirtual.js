@@ -1,22 +1,19 @@
 // Integração StandVirtual — carrega o stock real do stand em build-time.
 //
-// Duas fontes, tentadas por esta ordem:
+// Duas fontes, por esta ordem (DEC-148):
 //   1. API oficial (conta profissional) — precisa de SV_CLIENT_ID, SV_CLIENT_SECRET,
 //      SV_USERNAME e SV_PASSWORD. As credenciais pedem-se a api@standvirtual.com.
 //      Docs: https://www.standvirtual.com/api/doc/
-//   2. Inventário público do stand (GraphQL, o mesmo que alimenta
-//      https://{stand}.standvirtual.com/inventory) — só precisa de SV_SELLER_UUID.
-//      Endpoint não documentado: pode mudar sem aviso, daí ser o caminho secundário.
+//   2. A página pública do stand, lida por scripts/atualizar-stock.mjs antes do build, que guarda o
+//      resultado em stock-standvirtual.json (o último stock bom). É esse ficheiro que se lê aqui.
 //
-// Sem variáveis configuradas devolve null (o site usa os dados de demonstração).
-// Com variáveis configuradas mas fetch falhado, LANÇA erro de propósito: num site
-// estático é preferível o build falhar (fica no ar o último stock real publicado)
-// do que publicar um catálogo vazio ou errado.
+// Sem nenhuma das duas devolve null (o site usa os dados de demonstração). Se a API oficial
+// falhar, fica o último stock bom guardado; se não houver, lança erro: num site estático é
+// preferível o build falhar do que publicar um catálogo vazio ou errado.
+import savedStock from './stock-standvirtual.json';
 
 const SV_BASE = 'https://www.standvirtual.com';
 const CATEGORY_CARS = 29;
-const BROWSER_UA =
-  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
 
 // Funciona no build do Astro (import.meta.env) e em Node puro (process.env).
 const env = (key) => import.meta.env?.[key] ?? process.env?.[key];
@@ -75,13 +72,6 @@ const fuelLabel = (slug) => {
 // quilometragem desconhecida, não carro novo — não conta como seminovo).
 const isSemi = (newUsed, year, km) =>
   newUsed === 'new' || (Number(year) >= new Date().getFullYear() - 2 && Number(km) > 0 && Number(km) <= 30000);
-
-// As fotos do CDN (apollo.olxcdn.com) aceitam um sufixo ";s=LxA" de redimensionamento.
-const photoAtSize = (url, size) => {
-  if (typeof url !== 'string' || !url) return undefined;
-  if (url.includes(';s=')) return url.replace(/;s=\d+x\d+/, `;s=${size}`);
-  return `${url};s=${size}`;
-};
 
 async function fetchJson(url, options, tries = 2) {
   for (let attempt = 1; ; attempt++) {
@@ -163,76 +153,6 @@ async function fetchOfficial({ clientId, clientSecret, username, password }) {
     .map(mapOfficialAdvert);
 }
 
-// --- Fonte 2: inventário público (GraphQL) --------------------------------
-
-const INVENTORY_QUERY = `query getBusinessSiteInventory($input: PublishedAdsInput!) {
-  publishedAds(input: $input) {
-    ... on PublishedAdsOutput {
-      total
-      pageInfo { offset limit }
-      ads {
-        id title url createdAt photos(limit: 1)
-        price { ... on AdNetGrossPrice { currencyCode grossMinorAmount isNet } }
-        attributes { key value valueLabel valueSuffix }
-      }
-    }
-  }
-}`;
-
-function mapPublishedAd(ad) {
-  const attr = Object.fromEntries((ad.attributes ?? []).map((a) => [a.key, a]));
-  const year = Number(attr.first_registration_year?.value) || undefined;
-  const km = Number(attr.mileage?.value) || 0;
-  const photo = (ad.photos ?? [])[0];
-  return {
-    id: `sv-${ad.id}`,
-    semi: isSemi(null, year, km),
-    brand: attr.make?.valueLabel ?? brandLabel(attr.make?.value),
-    name: String(ad.title ?? '').trim(),
-    fuel: attr.fuel_type?.valueLabel ?? fuelLabel(attr.fuel_type?.value),
-    year,
-    km,
-    price: Math.round((ad.price?.grossMinorAmount ?? 0) / 100),
-    img: photoAtSize(photo, '732x488'),
-    imgLarge: photoAtSize(photo, '1080x720'),
-    url: ad.url,
-    createdAt: ad.createdAt ?? '',
-  };
-}
-
-async function fetchPublicInventory(sellerUuid) {
-  const ads = [];
-  const limit = 30;
-  for (let offset = 0; offset < 3000; offset += limit) {
-    const data = await fetchJson(`${SV_BASE}/graphql`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'User-Agent': BROWSER_UA },
-      body: JSON.stringify({
-        query: INVENTORY_QUERY,
-        variables: {
-          input: {
-            filter: [
-              { field: 'user_uuid', operator: 'eq', value: sellerUuid },
-              { field: 'category_id', operator: 'eq', value: String(CATEGORY_CARS) },
-            ],
-            order: [{ name: 'created_at', sort: 'DESC' }],
-            pagination: { offset, limit },
-          },
-        },
-      }),
-    });
-    const out = data?.data?.publishedAds;
-    if (!out || !Array.isArray(out.ads)) {
-      throw new Error(`resposta inesperada do GraphQL: ${JSON.stringify(data?.errors ?? data).slice(0, 300)}`);
-    }
-    ads.push(...out.ads);
-    // Página incompleta = última; `total` (quando presente) é só atalho.
-    if (out.ads.length < limit) break;
-    if (out.total != null && ads.length >= out.total) break;
-  }
-  return ads.map(mapPublishedAd);
-}
-
 // --- Entrada única ----------------------------------------------------------
 
 function finish(cars, source) {
@@ -260,13 +180,27 @@ function finish(cars, source) {
  * @property {number} price
  * @property {string} img
  * @property {string} [imgLarge]
+ * @property {string} [model]
+ * @property {string} [body]
+ * @property {string[]} [photos]
+ * @property {string} [description]
+ * @property {{group: string, label: string, value: string}[]} [details]
+ * @property {{group: string, items: string[]}[]} [equipment]
+ * @property {string} [gearbox]
+ * @property {string} [power]
+ * @property {string} [color]
+ * @property {string[]} [priceLabels]
  * @property {string} [url]
  * @property {string} [createdAt]
  */
 
+// O último stock bom que o scripts/atualizar-stock.mjs guardou; null se ainda não houve nenhum.
+function savedCars() {
+  return savedStock.cars.length > 0 ? savedStock.cars : null;
+}
+
 /**
- * Devolve o stock real do StandVirtual, ou null se nenhuma credencial estiver
- * configurada. Lança erro se estiver configurado e todas as fontes falharem.
+ * Devolve o stock real do StandVirtual, ou null se não houver nem credenciais nem stock guardado.
  * @returns {Promise<Car[] | null>}
  */
 export async function loadStandvirtualStock() {
@@ -274,28 +208,24 @@ export async function loadStandvirtualStock() {
   const clientSecret = env('SV_CLIENT_SECRET');
   const username = env('SV_USERNAME');
   const password = env('SV_PASSWORD');
-  const sellerUuid = env('SV_SELLER_UUID');
   const hasOfficial = Boolean(clientId && clientSecret && username && password);
 
-  if (!hasOfficial && !sellerUuid) return null;
-
-  const errors = [];
-  if (hasOfficial) {
-    try {
-      return finish(await fetchOfficial({ clientId, clientSecret, username, password }), 'API oficial');
-    } catch (err) {
-      errors.push(`API oficial: ${err.message}`);
-    }
+  if (!hasOfficial) {
+    const saved = savedCars();
+    if (saved) console.log(`[standvirtual] ${saved.length} viaturas do stock guardado (${savedStock.updatedAt}).`);
+    return saved;
   }
-  if (sellerUuid) {
-    try {
-      return finish(await fetchPublicInventory(sellerUuid), 'inventário público');
-    } catch (err) {
-      errors.push(`inventário público: ${err.message}`);
+  try {
+    return finish(await fetchOfficial({ clientId, clientSecret, username, password }), 'API oficial');
+  } catch (err) {
+    const saved = savedCars();
+    if (saved) {
+      console.warn(`[standvirtual] API oficial falhou (${err.message}); fica o último stock guardado.`);
+      return saved;
     }
+    throw new Error(
+      `[standvirtual] Falha ao obter o stock (API oficial: ${err.message}). ` +
+        'Build interrompido para não publicar um catálogo errado — o site publicado mantém o último stock.'
+    );
   }
-  throw new Error(
-    `[standvirtual] Falha ao obter o stock (${errors.join(' · ')}). ` +
-      'Build interrompido para não publicar um catálogo errado — o site publicado mantém o último stock.'
-  );
 }

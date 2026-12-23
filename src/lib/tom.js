@@ -86,7 +86,21 @@ function corDaImagem(img, x, y) {
   const coluna = Math.floor(u * LADO_DA_AMOSTRA);
   const linha = Math.floor(v * LADO_DA_AMOSTRA);
   const i = (linha * LADO_DA_AMOSTRA + coluna) * 4;
-  return { r: dados.data[i], g: dados.data[i + 1], b: dados.data[i + 2], a: dados.data[i + 3] / 255 };
+  const cor = { r: dados.data[i], g: dados.data[i + 1], b: dados.data[i + 2], a: dados.data[i + 3] / 255 };
+  if (img.closest('.montra-fotos')) return comEscurecidoDaMontra(cor);
+  return cor;
+}
+
+// As fotos do topo levam por cima um escurecido (.montra::before, global.css) que o elementsFromPoint não vê: sem ele,
+// um carro branco dava fundo claro e o texto escuro ficava sobre um fundo quase preto. Usa-se o ponto mais fraco do escurecido (62%).
+const ESCURECIDO_DA_MONTRA = 0.62;
+function comEscurecidoDaMontra(cor) {
+  return {
+    r: cor.r * (1 - ESCURECIDO_DA_MONTRA) + 11 * ESCURECIDO_DA_MONTRA,
+    g: cor.g * (1 - ESCURECIDO_DA_MONTRA) + 11 * ESCURECIDO_DA_MONTRA,
+    b: cor.b * (1 - ESCURECIDO_DA_MONTRA) + 13 * ESCURECIDO_DA_MONTRA,
+    a: cor.a,
+  };
 }
 
 function corDoFundo(camada) {

@@ -1,14 +1,16 @@
 ---
 import { company, hours, whatsappLink } from '../data/cars.js';
+import IconeWhatsapp from './IconeWhatsapp.astro';
 const display = (p) => p.replace('+351', '').replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3').trim();
 const local = company.locations[0];
 const moradaCompleta = `${local.street}, ${local.postal} ${local.city}`;
 const linkMapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(moradaCompleta)}`;
 ---
-<section id="contacto" aria-labelledby="contacto-h">
+<section id="contacto" class="secao escura corte" data-nav="contacto" aria-labelledby="contacto-h">
   <div class="wrap">
     <div class="rv">
-      <h2 id="contacto-h" style="font-size:clamp(1.8rem,3vw,2.5rem)">Visite-nos ou fale connosco</h2>
+      <p class="rotulo">Contacto</p>
+      <h2 id="contacto-h" class="titulo">Visite-nos ou fale connosco</h2>
       <p class="contact-intro">A JRCARS é um stand de automóveis usados e seminovos em Ponte de Lima.</p>
       <p class="about-motto">{company.motto.join(' · ')}</p>
     </div>
@@ -38,7 +40,7 @@ const linkMapa = `https://www.google.com/maps/search/?api=1&query=${encodeURICom
       </div>
     </div>
     <div class="rv d2">
-      <a class="btn-main" href={whatsappLink('Olá, tenho uma questão sobre os vossos carros.')} target="_blank" rel="noopener">Falar no WhatsApp</a>
+      <a class="botao" href={whatsappLink('Olá, tenho uma questão sobre os vossos carros.')} target="_blank" rel="noopener"><IconeWhatsapp />Falar no WhatsApp</a>
     </div>
   </div>
 </section>
