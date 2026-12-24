@@ -14,7 +14,7 @@ import { cars, featured, fmt, fmtPrice } from '../data/cars.js';
               <span class:list={['etiqueta', !car.semi && 'usado']}>{car.semi ? 'Seminovo' : 'Usado'}</span>
             </span>
             <span class="destaque-corpo">
-              <b class="destaque-nome">{car.name}</b>
+              <b class="destaque-nome" title={car.name}>{car.name}</b>
               <span class="ficha">
                 {car.year && <span>{car.year}</span>}
                 {car.km > 0 && <span>{fmt(car.km)} km</span>}

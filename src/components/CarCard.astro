@@ -46,7 +46,7 @@ const details = [car.year, car.fuel].filter(Boolean).join(' · ');
       <span class="card-price preco">{fmtPrice(car.price)}</span>
       {car.km > 0 && <span class="card-km">{fmt(car.km)} km</span>}
     </span>
-    <span class="card-name">{car.name}</span>
+    <span class="card-name" title={car.name}>{car.name}</span>
     <span class="card-meta">{details}</span>
   </span>
 </a>

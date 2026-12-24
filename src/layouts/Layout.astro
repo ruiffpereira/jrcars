@@ -10,13 +10,15 @@ export interface Props {
   // Para onde salta o «Saltar para o conteúdo» (teclado).
   skipTo?: string;
   skipLabel?: string;
+  // A página inicial abre num topo preto (o da montra): a barra do browser e o fundo por trás dele têm a mesma cor.
+  topoPreto?: boolean;
 }
-const { title, description, image, extraLd, skipTo = 'conteudo', skipLabel = 'Saltar para o conteúdo' } = Astro.props;
+const { title, description, image, extraLd, skipTo = 'conteudo', skipLabel = 'Saltar para o conteúdo', topoPreto = false } = Astro.props;
 ---
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-PT" class={topoPreto ? 'topo-preto' : undefined}>
   <head>
-    <SEO title={title} description={description} image={image} extraLd={extraLd} />
+    <SEO title={title} description={description} image={image} extraLd={extraLd} themeColor={topoPreto ? '#0b0b0d' : undefined} />
     <!-- Com JavaScript: listas à medida e folha de filtros. Sem ele, ficam os <select> do HTML. -->
     <script is:inline>document.documentElement.classList.add("js");</script>
   </head>

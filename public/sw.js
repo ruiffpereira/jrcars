@@ -5,7 +5,7 @@
 
 // Subir o número sempre que o design muda: o activate apaga as caches antigas, e os
 // telemóveis deixam de ficar presos na página velha.
-const CACHE = 'jrcars-v32';
+const CACHE = 'jrcars-v33';
 const SHELL = ['/', '/manifest.webmanifest', '/favicon.svg', '/logo-jrcars.svg', '/icons/icon-192.png'];
 
 self.addEventListener('install', (event) => {

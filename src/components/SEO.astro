@@ -8,6 +8,8 @@ export interface Props {
   // Dados estruturados próprios da página (a página de um carro passa o seu `Car`).
   // Sem isto, a página leva a lista de todas as viaturas.
   extraLd?: object[];
+  // Cor da barra do browser: a do fundo do topo da página.
+  themeColor?: string;
 }
 
 const {
@@ -16,6 +18,7 @@ const {
   // Sem imagem própria: a foto de uma viatura do stock (nunca uma foto genérica a sugerir um espaço).
   image = cars[0] ? absoluteUrl(cars[0].imgLarge ?? cars[0].img) : undefined,
   extraLd,
+  themeColor = '#14161a',
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
@@ -82,7 +85,7 @@ const inventoryLd = {
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
 <meta name="robots" content="index, follow, max-image-preview:large" />
-<meta name="theme-color" content="#14161a" />
+<meta name="theme-color" content={themeColor} />
 <meta name="author" content={company.name} />
 <meta name="keywords" content={`carros usados, carros seminovos, automóveis usados, stand de carros, importação automóvel, registo automóvel, matrículas, Ponte de Lima, JRCARS${company.financing ? ', financiamento automóvel' : ''}`} />
 
