@@ -1,6 +1,372 @@
 {
-  "updatedAt": "2026-12-23T15:30:29.580Z",
+  "updatedAt": "2026-12-24T14:28:15.513Z",
   "cars": [
+    {
+      "id": "sv-8097804918",
+      "semi": false,
+      "brand": "MG",
+      "model": "ZS",
+      "name": "MG ZS EV 72.6 kWh Luxury",
+      "fuel": "Elétrico",
+      "body": "SUV / TT",
+      "year": 2022,
+      "km": 138000,
+      "price": 19900,
+      "img": "/stock/sv-8097804918/1-6f24648a.jpg",
+      "imgLarge": "/stock/sv-8097804918/1-6f24648a.jpg",
+      "photos": [
+        "/stock/sv-8097804918/1-6f24648a.jpg",
+        "/stock/sv-8097804918/2-eb089e98.jpg",
+        "/stock/sv-8097804918/3-f2f43d88.jpg",
+        "/stock/sv-8097804918/4-1be6a9f4.jpg",
+        "/stock/sv-8097804918/5-71fd0a6e.jpg",
+        "/stock/sv-8097804918/6-1d0aeaaa.jpg",
+        "/stock/sv-8097804918/7-0f2b1855.jpg",
+        "/stock/sv-8097804918/8-cd6518e2.jpg"
+      ],
+      "url": "https://www.standvirtual.com/carros/anuncio/mg-zs-ver-72-6-kwh-luxury-ID8Q1yYK.html",
+      "createdAt": "2026-12-24T12:35:37Z",
+      "gearbox": "Automática",
+      "power": "156 cv",
+      "color": "Branco",
+      "priceLabels": [
+        "Preço negociável",
+        "Aceita retoma"
+      ],
+      "description": "MG ZS - 72,6 kWh Luxury OBC 11 kW\n\n• Tração dianteira\n• Caixa automática\n• Cor branca\n• Cruise control adaptativo\n• Navegação\n• Android Auto\n• Autonomia até 440 km\n• Consumo médio: 17,8 kWh/100 km\n• Bateria de 72,6 kWh\n\n- Possibilidade de financiamento sem entrada inicial.\n- Garantia válida até 18 meses.\n- Entrega em todo o país ou ilhas.",
+      "details": [
+        {
+          "group": "Informações básicas",
+          "label": "Marca",
+          "value": "MG"
+        },
+        {
+          "group": "Informações básicas",
+          "label": "Modelo",
+          "value": "ZS"
+        },
+        {
+          "group": "Informações básicas",
+          "label": "Versão",
+          "value": "EV 72.6 kWh Luxury"
+        },
+        {
+          "group": "Informações básicas",
+          "label": "Cor",
+          "value": "Branco"
+        },
+        {
+          "group": "Informações básicas",
+          "label": "Nº de portas",
+          "value": "5"
+        },
+        {
+          "group": "Informações básicas",
+          "label": "Lotação",
+          "value": "5"
+        },
+        {
+          "group": "Especificações técnicas",
+          "label": "Combustível",
+          "value": "Elétrico"
+        },
+        {
+          "group": "Especificações técnicas",
+          "label": "Potência",
+          "value": "156 cv"
+        },
+        {
+          "group": "Especificações técnicas",
+          "label": "Segmento",
+          "value": "SUV / TT"
+        },
+        {
+          "group": "Especificações técnicas",
+          "label": "Tipo de cor",
+          "value": "Metalizado"
+        },
+        {
+          "group": "Especificações técnicas",
+          "label": "Tipo de Caixa",
+          "value": "Automática"
+        },
+        {
+          "group": "Especificações técnicas",
+          "label": "Número de Mudanças",
+          "value": "1"
+        },
+        {
+          "group": "Especificações técnicas",
+          "label": "Classe do veículo",
+          "value": "Classe 1"
+        },
+        {
+          "group": "Especificações técnicas",
+          "label": "Tracção",
+          "value": "Tracção dianteira"
+        },
+        {
+          "group": "Especificações técnicas",
+          "label": "Autonomia Máxima",
+          "value": "480 km"
+        },
+        {
+          "group": "Especificações técnicas",
+          "label": "2º Chave",
+          "value": "Sim"
+        },
+        {
+          "group": "Estado e histórico",
+          "label": "Mês de Registo",
+          "value": "Abril"
+        },
+        {
+          "group": "Estado e histórico",
+          "label": "Ano",
+          "value": "2022"
+        },
+        {
+          "group": "Estado e histórico",
+          "label": "Quilómetros",
+          "value": "138 000 km"
+        },
+        {
+          "group": "Estado e histórico",
+          "label": "Garantia de Fábrica até",
+          "value": "2028-04-09"
+        },
+        {
+          "group": "Estado e histórico",
+          "label": "ou até",
+          "value": "160000 km"
+        },
+        {
+          "group": "Estado e histórico",
+          "label": "Garantia de Stand (incl. no preço)",
+          "value": "18 Meses"
+        },
+        {
+          "group": "Estado e histórico",
+          "label": "Registo(s)",
+          "value": "1"
+        },
+        {
+          "group": "Estado e histórico",
+          "label": "Livro de Revisões completo",
+          "value": "Sim"
+        },
+        {
+          "group": "Estado e histórico",
+          "label": "Não fumador",
+          "value": "Sim"
+        },
+        {
+          "group": "Estado e histórico",
+          "label": "Condição",
+          "value": "Usado"
+        },
+        {
+          "group": "Financiamento",
+          "label": "Possibilidade de financiamento",
+          "value": "Sim"
+        },
+        {
+          "group": "ev_specs",
+          "label": "Autonomia",
+          "value": "440 km"
+        },
+        {
+          "group": "ev_specs",
+          "label": "Consumo",
+          "value": "15 kWh/100km"
+        },
+        {
+          "group": "ev_specs",
+          "label": "Capacidade da bateria",
+          "value": "72.6 kWh"
+        },
+        {
+          "group": "ev_specs",
+          "label": "Bateria",
+          "value": "Própria"
+        },
+        {
+          "group": "ev_specs",
+          "label": "Estado da bateria",
+          "value": "91 %"
+        },
+        {
+          "group": "ev_specs",
+          "label": "Potência máx. de carregamento",
+          "value": "94 kW"
+        },
+        {
+          "group": "ev_specs",
+          "label": "Tempo de carregamento em casa 11 kw",
+          "value": "7 horas"
+        },
+        {
+          "group": "ev_specs",
+          "label": "Tempo para carregar 80%",
+          "value": "0.2 horas"
+        },
+        {
+          "group": "ev_specs",
+          "label": "Tempo para carregar 100%",
+          "value": "0.5 horas"
+        },
+        {
+          "group": "ev_specs",
+          "label": "Tipo de corrente",
+          "value": "DC"
+        },
+        {
+          "group": "ev_specs",
+          "label": "Tipo de conector de carregamento",
+          "value": "CCS Type 2"
+        },
+        {
+          "group": "ev_specs",
+          "label": "Potência elétrica máxima em CV",
+          "value": "156 CV"
+        },
+        {
+          "group": "ev_specs",
+          "label": "Número de motores",
+          "value": "1"
+        },
+        {
+          "group": "ev_specs",
+          "label": "Recuperação da energia de travagem",
+          "value": "Sim"
+        },
+        {
+          "group": "ev_specs",
+          "label": "Tipo de bateria",
+          "value": "Lithium-ion Li"
+        },
+        {
+          "group": "ev_specs",
+          "label": "Sistema de recuperação de energia",
+          "value": "Sim"
+        },
+        {
+          "group": "ev_specs",
+          "label": "Função de carregamento rápido",
+          "value": "Sim"
+        },
+        {
+          "group": "ev_specs",
+          "label": "Cabo de carregamento",
+          "value": "Sim"
+        }
+      ],
+      "equipment": [
+        {
+          "group": "Áudio e Multimédia",
+          "items": [
+            "Apple CarPlay",
+            "Android Auto",
+            "Bluetooth",
+            "Rádio",
+            "Sistema mãos livres",
+            "Porta USB",
+            "Carregador de smartphone wireless",
+            "Sistema de navegação",
+            "Sistema de som",
+            "Ecrã táctil",
+            "Controlo de funções do veículo por voz"
+          ]
+        },
+        {
+          "group": "Conforto e Outros Equipamentos",
+          "items": [
+            "AC automático bi-zona",
+            "Tecto panorâmico",
+            "Estofos em pele",
+            "Banco do condutor com regulação eléctrica",
+            "Banco do passageiro com regulação eléctrica",
+            "Banco do condutor aquecido",
+            "Banco do passageiro aquecido",
+            "Regulação lombar do banco do condutor eléctrica",
+            "Regulação lombar do banco do passageiro eléctrica",
+            "Apoio de braço dianteiro",
+            "Apoio de braço traseiro",
+            "Volante em pele",
+            "Volante multifunções",
+            "Volante aquecido",
+            "Chave digital",
+            "Fecho central sem chave",
+            "Arranque sem chave",
+            "Arranque do motor sem chave",
+            "AC automático",
+            "Sensor de chuva",
+            "Desembaciador de pára-brisas",
+            "Vidros eléctricos dianteiros",
+            "Vidros eléctricos traseiros",
+            "Limpa vidros: outros"
+          ]
+        },
+        {
+          "group": "Electrónica e Assistência à Condução",
+          "items": [
+            "Cruise Control adaptativo",
+            "Sensor de estacionamento dianteiro",
+            "Sensor de estacionamento traseiro",
+            "Assistente de estacionamento",
+            "Sistema de estacionamento autónomo",
+            "Câmara 360º",
+            "Câmara de marcha-atrás",
+            "Retrovisores exteriores com regulação eléctrica",
+            "Retrovisores exteriores aquecidos",
+            "Retrovisores exteriores eletricamente retrateis",
+            "Assistente de ângulo morto",
+            "Sistema de aviso de transposição da via",
+            "Controlo de proximidade",
+            "Limitador de velocidade",
+            "Assistente de travagem",
+            "Assistente da linha de rodagem em curva",
+            "Controlo de tracção",
+            "Hill Descent Control",
+            "Reconhecimento activo de sinais de velocidade",
+            "Reconhecimento sinais trânsito",
+            "Assistente de pré-colisão em cruzamento",
+            "Sensor de Máximos",
+            "Faróis adaptativos",
+            "Luzes direccionais dinâmicas",
+            "Activação automática de mínimos",
+            "Limpa faróis",
+            "Faróis direcionais",
+            "Luzes diurnas",
+            "Luzes diurnas LED",
+            "Faróis de nevoeiro",
+            "Faróis de nevoeiro LED",
+            "Farolim traseiro LED",
+            "Follow me home",
+            "Iluminação interior LED",
+            "Controlo de pressão dos pneus",
+            "Travão de mão eléctrico",
+            "Direcção assistida"
+          ]
+        },
+        {
+          "group": "Segurança",
+          "items": [
+            "ABS",
+            "Controlo de estabilidade (ESP)",
+            "Distribuição electrónica de travagem",
+            "Sensores traseiros de alerta de tráfego",
+            "Assistente de mudança de faixa",
+            "Chamada automática de SOS",
+            "Airbag do condutor",
+            "Airbag do passageiro",
+            "Airbags de cabeça condutor e passageiro",
+            "Airbag lateral do condutor e passageiro",
+            "ISOFIX"
+          ]
+        }
+      ]
+    },
     {
       "id": "sv-8097775914",
       "semi": false,
