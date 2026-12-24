@@ -10,7 +10,7 @@ import { cars, featured, fmt, fmtPrice } from '../data/cars.js';
         <li class="destaque-carro">
           <a href={`/viaturas/${car.slug}/`}>
             <span class="destaque-img">
-              <img src={car.img} width="700" height="525" alt="" loading="lazy" decoding="async" />
+              <img src={car.img} width="720" height="720" alt="" loading="lazy" decoding="async" />
               <span class:list={['etiqueta', !car.semi && 'usado']}>{car.semi ? 'Seminovo' : 'Usado'}</span>
             </span>
             <span class="destaque-corpo">

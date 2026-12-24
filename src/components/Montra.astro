@@ -1,7 +1,7 @@
 ---
 import { cars, brands, fuels, bodies, featured, fmt, fmtPrice } from '../data/cars.js';
 
-// O topo «montra»: a foto de um destaque do stock, o cartão do destaque e a pesquisa com contagem ao vivo.
+// O topo «montra»: uma foto fixa de um Porsche, o cartão do destaque e a pesquisa com contagem ao vivo.
 const total = cars.length;
 const firstCar = featured[0];
 const prices = cars.map((c) => c.price);
@@ -32,22 +32,11 @@ const data = {
 const dataJson = JSON.stringify(data).replace(/</g, '\\u003c');
 ---
 <section id="inicio" class="montra" data-nav="inicio" aria-labelledby="montra-h">
-  <div class="montra-fotos" id="montraFotos" aria-hidden="true" tabindex="-1">
-    {featured.map((c, i) => (
-      <div class="montra-foto">
-        <img
-          src={c.imgLarge ?? c.img}
-          crossorigin="anonymous"
-          onerror="this.removeAttribute('crossorigin')"
-          width="1080"
-          height="720"
-          alt=""
-          loading={i === 0 ? 'eager' : 'lazy'}
-          fetchpriority={i === 0 ? 'high' : undefined}
-          decoding="async"
-        />
-      </div>
-    ))}
+  <div class="montra-fotos" aria-hidden="true">
+    <picture>
+      <source type="image/webp" srcset="/montra/porsche-1280.webp 1280w, /montra/porsche-2400.webp 2400w" sizes="100vw" />
+      <img src="/montra/porsche-1600.jpg" width="2400" height="1600" alt="" loading="eager" fetchpriority="high" decoding="async" />
+    </picture>
   </div>
   <div class="montra-in">
     <p class="rotulo">Comércio de automóveis · Ponte de Lima</p>

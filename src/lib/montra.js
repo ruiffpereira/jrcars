@@ -1,4 +1,4 @@
-// O topo da página: a foto do destaque que troca sozinha (ou com o dedo) e a pesquisa com contagem ao vivo.
+// O topo da página: o cartão do destaque que troca sozinho e a pesquisa com contagem ao vivo.
 // O botão leva à lista (catalogo.js) já filtrada, com o evento «filtrar».
 import { NO_FILTER, matchesFilters } from './filtro.js';
 
@@ -7,9 +7,8 @@ const byId = (id) => document.getElementById(id);
 const euros = (n) => n.toLocaleString('pt-PT') + ' €';
 
 function startDestaques(data) {
-  const fotos = byId('montraFotos');
   const pontos = [...document.querySelectorAll('.ponto:not(.pausa)')];
-  if (!fotos || data.featured.length < 2) return;
+  if (data.featured.length < 2) return;
   const reduzMovimento = matchMedia('(prefers-reduced-motion: reduce)');
   let atual = 0;
   let timer = 0;
@@ -26,8 +25,9 @@ function startDestaques(data) {
     pontos.forEach((ponto, n) => ponto.setAttribute('aria-pressed', String(n === i)));
   }
 
-  function irPara(i, suave = true) {
-    fotos.scrollTo({ left: i * fotos.clientWidth, behavior: suave && !reduzMovimento.matches ? 'smooth' : 'auto' });
+  function irPara(i) {
+    atual = i;
+    mostrarTexto(i);
   }
 
   function proximo() {
@@ -40,13 +40,7 @@ function startDestaques(data) {
     timer = setInterval(proximo, TROCA_MS);
   }
 
-  // Quem desliza (ou escolhe um ponto) manda: o relógio recomeça do zero.
-  fotos.addEventListener('scroll', () => {
-    const i = Math.round(fotos.scrollLeft / fotos.clientWidth);
-    if (i === atual) return;
-    atual = i;
-    mostrarTexto(i);
-  }, { passive: true });
+  // Quem escolhe um ponto manda: o relógio recomeça do zero.
   pontos.forEach((ponto) => {
     ponto.addEventListener('click', () => {
       irPara(+ponto.dataset.i);
@@ -60,8 +54,6 @@ function startDestaques(data) {
     botaoPausa.setAttribute('aria-label', pausado ? 'Retomar a troca automática dos destaques' : 'Parar a troca automática dos destaques');
     ligarRelogio();
   });
-  fotos.addEventListener('pointerdown', ligarRelogio);
-  addEventListener('resize', () => irPara(atual, false));
   document.addEventListener('visibilitychange', ligarRelogio);
   reduzMovimento.addEventListener('change', ligarRelogio);
   // Parado enquanto se mexe na pesquisa ou no cartão (teclado ou rato).
